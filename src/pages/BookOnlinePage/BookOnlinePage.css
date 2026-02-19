@@ -1,0 +1,184 @@
+.book-online-page {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 100 !important;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.book-content-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 12vh;
+}
+
+.book-online-page h1 {
+  font-size: 34px;
+  font-weight: inherit;
+  text-align: center;
+}
+
+.book-online-page .undr {
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-top: -10px;
+  margin-bottom: 2rem;
+}
+
+.book-online-page .contain {
+  display: flex;
+  border: 0.2px solid rgb(47, 46, 46);
+  width: 900px;
+  height: 300px;
+}
+
+.book-online-page .book-img {
+  background-size: cover;
+  background-position: center;
+  width: 450px;
+  height: 300px;
+}
+
+.book-online-page .info {
+  text-align: center;
+  width: 450px;
+  height: 300px;
+}
+
+.book-online-page .info h2,
+.book-online-page .info p {
+  font-weight: inherit;
+}
+
+.book-online-page .info h2 {
+  padding-top: 3rem;
+  padding-bottom: 1rem;
+}
+
+.book-online-page .info p {
+  padding-top: 0.5rem;
+}
+
+.book-online-page .info a {
+  padding-top: 2rem;
+}
+
+.book-online-page .info button {
+  margin-top: 2rem;
+  background-color: #fff;
+  /* UIverse effect base: white */
+  color: #000;
+  /* UIverse effect base: black text */
+  font-size: 1rem;
+  font-weight: 100;
+  padding: 0.4rem 0.5rem;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  border: 1px solid #000;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: all 0.5s;
+}
+
+.book-online-page .info button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  left: 0;
+  background: rgb(47, 46, 46);
+  opacity: 0;
+  z-index: -1;
+  transition: all 0.5s;
+}
+
+.book-online-page .info button:hover {
+  color: #fff;
+}
+
+.book-online-page .info button:hover::before {
+  left: 0;
+  right: 0;
+  opacity: 1;
+}
+
+/* ===== TABLET ===== */
+@media (max-width: 768px) {
+
+
+  .book-online-page h1 {
+    font-size: 28px;
+  }
+
+  .book-online-page .contain {
+    width: 90%;
+    max-width: 900px;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .book-online-page .book-img {
+    width: 100%;
+    height: 250px;
+  }
+
+  .book-online-page .info {
+    width: 100%;
+    height: auto;
+    padding: 2rem 1rem;
+  }
+
+  .book-online-page~footer {
+    position: relative;
+    height: auto;
+    padding: 2rem 0;
+  }
+
+  .book-online-page~footer p {
+    margin: 2rem;
+  }
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 480px) {
+
+
+  .book-online-page h1 {
+    font-size: 22px;
+  }
+
+  .book-online-page .undr {
+    font-size: 1.5rem;
+  }
+
+  .book-online-page .contain {
+    width: 95%;
+  }
+
+  .book-online-page .book-img {
+    height: 200px;
+  }
+
+  .book-online-page .info h2 {
+    padding-top: 1.5rem;
+    font-size: 1.2rem;
+  }
+
+  .book-online-page .info button {
+    font-size: 0.85rem;
+    padding: 0.4rem 1.5rem;
+  }
+
+  .book-online-page~footer a {
+    font-size: 1.3rem;
+  }
+}

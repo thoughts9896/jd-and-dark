@@ -1,0 +1,520 @@
+/* ===== BASE NAV ===== */
+.nav {
+  position: fixed;
+  width: 100vw;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  min-height: 64px;
+  padding: 0 2rem;
+  overflow: hidden;
+  box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 0, 0, 0.1);
+  transition:
+    background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    padding 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===== MORPHED PILL STATE ===== */
+.nav.nav-morphed {
+  left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 64px;
+  padding: 0 1.8rem;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.18),
+    0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== LIQUID GLASS LAYERS ===== */
+
+/* Layer 1: Backdrop blur + parallax shift */
+.liquidGlass-effect {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  backdrop-filter: blur(var(--glass-blur, 18px)) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 18px)) saturate(180%);
+  transform: translateY(var(--glass-shift, 0px));
+  overflow: hidden;
+  will-change: transform;
+}
+
+.nav.nav-morphed .liquidGlass-effect {
+  border-radius: 50px;
+}
+
+/* Disable parallax on mobile bottom bar */
+.nav.nav-mobile-bottom .liquidGlass-effect {
+  transform: none;
+}
+
+/* Layer 2: Light diffusion gradient — the "curved liquid" illusion */
+/* Top-left brighter, bottom-right dimmer = curved glass surface feel */
+.liquidGlass-tint {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(140deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.07) 45%,
+      rgba(255, 255, 255, 0.05) 70%,
+      rgba(255, 255, 255, 0.09) 100%);
+}
+
+.nav.nav-morphed .liquidGlass-tint {
+  border-radius: 50px;
+}
+
+/* Dark theme: smoky tint (light content behind glass) */
+.nav.nav-theme-dark .liquidGlass-tint {
+  background: linear-gradient(140deg,
+      rgba(15, 15, 15, 0.11) 0%,
+      rgba(15, 15, 15, 0.06) 45%,
+      rgba(15, 15, 15, 0.04) 70%,
+      rgba(15, 15, 15, 0.08) 100%);
+}
+
+/* Layer 3: Edge highlight + inner shadow — simulates refraction */
+/* Top edge: bright catch-light (light hits the top of the glass curve) */
+/* Bottom edge: subtle shadow (underside of the curve) */
+.liquidGlass-shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.10),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.nav.nav-morphed .liquidGlass-shine {
+  border-radius: 50px;
+}
+
+/* ===== NAV CONTAINER ===== */
+.nav-container {
+  position: relative;
+  z-index: 3;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 100%;
+  min-height: 64px;
+  transition: min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav.nav-morphed .nav-container {
+  min-height: 64px;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* ===== SOLID STATE (HERO) ===== */
+.nav.nav-solid {
+  background-color: rgb(15, 15, 15) !important;
+  box-shadow: none !important;
+}
+
+.nav.nav-pill-solid {
+  background-color: rgb(15, 15, 15) !important;
+}
+
+.nav.nav-morphed.nav-pill-solid {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== BRAND ===== */
+.nav-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #D4AF37;
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: color 0.3s ease, font-size 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+
+/* ===== NAV BUTTONS ===== */
+.nav .nav-btn {
+  border: none;
+  background-color: transparent;
+  padding: 0.8rem 1.2rem;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  transition: color 0.3s, padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.nav.nav-morphed .nav-btn {
+  padding: 0.6rem 0.8rem;
+}
+
+/* ===== TEXT MODE (Normal state) ===== */
+.nav-text-wrap {
+  display: inline-block;
+  position: relative;
+}
+
+.nav-text-wrap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: #D4AF37;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.3s ease-out;
+}
+
+.nav .nav-btn:hover .nav-text-wrap::after {
+  transform: scaleX(1);
+}
+
+.nav .nav-btn:hover {
+  color: #D4AF37;
+}
+
+/* ===== ICON MODE (Morphed state) ===== */
+.nav-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.nav.nav-morphed .nav-btn:hover .nav-icon-wrap {
+  transform: scale(1.15);
+  color: #D4AF37;
+}
+
+/* ===== TOOLTIP ===== */
+.nav-tooltip {
+  position: absolute;
+  bottom: -32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: rgba(20, 20, 20, 0.9);
+  color: #fff;
+  font-family: 'Lato', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.nav.nav-morphed .nav-btn:hover .nav-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== THEME: LIGHT TEXT ===== */
+.nav.nav-theme-light .nav-btn {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ===== THEME: DARK TEXT ===== */
+.nav.nav-theme-dark .nav-btn {
+  color: #000;
+}
+
+.nav.nav-theme-dark .nav-brand {
+  color: #101010;
+}
+
+.nav.nav-theme-dark .nav-btn:hover {
+  color: #000;
+}
+
+.nav.nav-theme-dark .nav-text-wrap::after {
+  background-color: #000;
+}
+
+/* ===== NAV LINKS (desktop) ===== */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* End of Navbar styles */
+@media (min-width: 1200px) {
+  .nav {
+    padding: 0 3rem;
+  }
+
+  .nav-brand {
+    font-size: 1.75rem;
+  }
+
+  .nav .nav-btn {
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+  }
+
+}
+
+/* ===== BRAND HIDDEN (1054px) ===== */
+@media (max-width: 1054px) {
+  .nav-brand {
+    display: none;
+  }
+}
+
+/* ===== DESKTOP (1021px - 1199px) ===== */
+@media (max-width: 1199px) and (min-width: 1021px) {
+  .nav {
+    padding: 0 2rem;
+  }
+
+  .nav-brand {
+    font-size: 1.5rem;
+  }
+
+  .nav .nav-btn {
+    padding: 1rem 1.2rem;
+    font-size: 0.9rem;
+  }
+
+  .nav.nav-morphed {
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ===== PILL NAVBAR ADJUSTMENT (651px - 1199px) ===== */
+@media (max-width: 1199px) and (min-width: 651px) {
+  .nav.nav-morphed {
+    width: min(80vw, 800px) !important;
+  }
+
+  .nav.nav-morphed .nav-links {
+    gap: 1.5rem;
+  }
+}
+
+/* ===== TABLET & MOBILE (≤1020px) - Hamburger Menu ===== */
+@media (max-width: 1020px) {
+  .nav {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+    padding: 0 1.5rem;
+  }
+
+  .nav-container {
+    min-height: 60px;
+  }
+
+  .nav-brand {
+    font-size: 1.3rem;
+  }
+
+  /* Morphed pill on tablet/mobile */
+  .nav.nav-morphed {
+    min-height: 52px;
+    padding: 0 1.5rem;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .nav.nav-morphed .nav-container {
+    min-height: 52px;
+  }
+
+  .nav .nav-btn {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .nav .nav-btn:hover {
+    color: #D4AF37;
+  }
+
+  /* TOOLTIP */
+  .nav-tooltip {
+    display: none;
+  }
+}
+
+
+/* ===== MEDIUM TABLET (≤900px) ===== */
+@media (max-width: 900px) {
+  .nav {
+    padding: 0 1.25rem;
+  }
+
+  .nav.nav-morphed {
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ===== SMALL TABLET (≤768px) ===== */
+@media (max-width: 768px) {
+  .nav {
+    min-height: 60px;
+    padding: 0 1.25rem;
+  }
+
+  .nav-container {
+    min-height: 60px;
+  }
+
+  .nav.nav-morphed {
+    min-height: 52px;
+    padding: 0 1.25rem;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .nav.nav-morphed .nav-container {
+    min-height: 52px;
+  }
+
+  .nav-brand {
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+
+  .nav .nav-btn {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* ===== SMALL MOBILE (< 642px) - Bottom Bar ===== */
+@media (max-width: 641px) {
+  .nav.nav-mobile-bottom {
+    /* Hard reset positioning - Rock solid centering */
+    top: auto !important;
+    bottom: 20px !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: 90vw !important;
+
+    /* Hard reset layout */
+    height: 64px !important;
+    min-height: 64px !important;
+    padding: 0 !important;
+    border-radius: 30px !important;
+
+    /* Background handles solid/glass logic */
+    background: transparent;
+
+    /* Disable layout transitions that cause jitter */
+    transition: none !important;
+    transform: none !important;
+    /* Remove translateX to avoid subpixel drifting */
+
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.3);
+    overflow: visible;
+    max-width: none;
+  }
+
+  .nav.nav-mobile-bottom.nav-theme-light,
+  .nav.nav-mobile-bottom.nav-theme-dark {
+    background: transparent;
+  }
+
+
+  .nav-container {
+    min-height: 64px;
+    justify-content: center;
+    padding: 0 1rem;
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: space-around;
+    gap: 0;
+  }
+
+  .nav .nav-btn {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+
+  .liquidGlass-effect,
+  .liquidGlass-tint,
+  .liquidGlass-shine {
+    border-radius: 30px;
+  }
+
+  /* Expanded menu styles */
+  .mobile-more-menu {
+    position: absolute;
+    bottom: 80px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    width: 90%;
+    background: rgba(20, 20, 20, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+  }
+
+  .mobile-more-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+
+  .mobile-more-btn:hover {
+    background: rgba(212, 175, 55, 0.1);
+    color: #D4AF37;
+  }
+}

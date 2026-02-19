@@ -1,0 +1,58 @@
+.time-slot-grid .time {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-gap: 8px;
+  position: relative;
+  left: 1rem;
+}
+
+.time-slot-grid .time div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid black;
+  padding-left: 38px;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.time-slot-grid .time div.selected {
+  background-color: rgb(47, 46, 46);
+  color: white;
+}
+
+.time-slot-grid {
+  text-align: center;
+  padding: 1rem 2rem;
+}
+
+.time-slot-grid .demo {
+  text-align: left;
+  padding-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+  .time-slot-grid .time {
+    left: 0;
+  }
+
+  .time-slot-grid .time div {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .time-slot-grid {
+    padding: 1rem 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .time-slot-grid .time {
+    grid-template-columns: 1fr;
+  }
+
+  .time-slot-grid .time div {
+    padding: 10px;
+  }
+}

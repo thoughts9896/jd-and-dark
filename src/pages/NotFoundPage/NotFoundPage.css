@@ -1,0 +1,47 @@
+.not-found-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+  background: #0a0a0a;
+  color: #fff;
+  padding: 2rem;
+}
+
+.not-found-page h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 12vw, 8rem);
+  color: #D4AF37;
+  margin: 0;
+  line-height: 1;
+}
+
+.not-found-page h2 {
+  font-family: 'Lato', sans-serif;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 1rem 0 2rem;
+  color: #ccc;
+}
+
+.not-found-page .back-home-btn {
+  display: inline-block;
+  padding: 0.8rem 2.5rem;
+  border: 1px solid #D4AF37;
+  color: #D4AF37;
+  text-decoration: none;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background 0.3s, color 0.3s;
+}
+
+.not-found-page .back-home-btn:hover {
+  background: #D4AF37;
+  color: #0a0a0a;
+}

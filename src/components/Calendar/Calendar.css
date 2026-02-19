@@ -1,0 +1,68 @@
+.calendar-widget .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr;
+  grid-gap: 5px;
+}
+
+.calendar-widget .calendar > div {
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-widget .calendar > div.day:hover {
+  background-color: rgb(203, 195, 195);
+}
+
+.calendar-widget .crnt-day {
+  background-color: rgb(89, 79, 79);
+  color: white;
+}
+
+.calendar-widget .top-bar {
+  display: flex;
+  padding: 1rem;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-widget .top-bar span {
+  cursor: pointer;
+}
+
+.calendar-widget .week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 1px;
+  margin-bottom: 10px;
+}
+
+.calendar-widget .week-days div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.calendar-widget .mnth-year {
+  padding-left: 60px;
+  padding-right: 60px;
+  padding-bottom: 5px;
+}
+
+.calendar-widget .day {
+  cursor: pointer;
+}
+
+.calendar-widget .day.selected {
+  background-color: rgb(47, 46, 46);
+  color: white;
+}
+
+@media (max-width: 480px) {
+  .calendar-widget .mnth-year {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}

@@ -1,0 +1,50 @@
+footer {
+  width: 100%;
+  height: auto;
+  min-height: 12vh;
+  background-color: rgb(47, 46, 46);
+  text-align: center;
+  padding: 2rem 0;
+  margin-top: auto;
+}
+
+footer div {
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+footer div a {
+  text-decoration: none;
+}
+
+footer a {
+  font-size: 1.7rem;
+  color: white;
+  padding: 0 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  line-height: 1;
+}
+
+footer i {
+  display: block;
+}
+
+footer p {
+  margin-top: 1.5rem;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  footer a {
+    font-size: 1.3rem;
+    width: 2rem;
+    height: 2rem;
+  }
+}

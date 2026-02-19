@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx vite build)",
+      "mcp__ide__getDiagnostics",
+      "Bash(find:*)",
+      "Bash(npm run build:*)",
+      "Bash(wc:*)",
+      "Bash(npm install:*)",
+      "Bash(npx vite build:*)",
+      "Bash(node -e:*)",
+      "Bash(echo:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(cmd /c \"powershell -Command \"\"Get-ChildItem -Recurse ''C:\\\\garage\\\\vintage-car-react\\\\src'' | Select-Object FullName, LastWriteTime | Sort-Object LastWriteTime | Format-Table -AutoSize | Out-String -Width 200\"\"\")",
+      "Bash(cmd /c \"powershell -NoProfile -Command \"\"Get-ChildItem -Recurse ''C:\\\\garage\\\\vintage-car-react\\\\src'' -File | Select-Object FullName, LastWriteTime | Sort-Object LastWriteTime\"\" 2>&1\")",
+      "Bash(python3:*)",
+      "Bash(powershell -NoProfile -Command:*)"
+    ]
+  }
+}

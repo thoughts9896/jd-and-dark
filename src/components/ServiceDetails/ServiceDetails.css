@@ -1,0 +1,109 @@
+.service-details {
+  padding: 1rem;
+  position: relative;
+  top: -3rem;
+  left: 1rem;
+  width: 300px;
+  height: 430px;
+}
+
+.service-details p {
+  padding-top: 2px;
+  font-size: 15px;
+  color: dimgrey;
+}
+
+.service-details #sy {
+  color: black;
+}
+
+.service-details h4 {
+  padding-bottom: 1rem;
+  font-weight: 100;
+}
+
+.service-details .adr {
+  padding-top: 5px;
+  padding-bottom: 10px;
+}
+
+.service-details .hide h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.service-details .tym {
+  opacity: 1;
+  max-height: 300px;
+  overflow: hidden;
+  transition: opacity 0.4s ease, max-height 0.4s ease;
+}
+
+.service-details .tym.hidden {
+  opacity: 0;
+  max-height: 0;
+  padding: 0;
+}
+
+.service-details .rotate {
+  transform: rotate(180deg);
+  transition: transform 0.4s ease;
+}
+
+.service-details button.next-btn {
+  border: 1px solid #000;
+  background-color: #fff;
+  /* UIverse base: white */
+  color: #000;
+  /* UIverse base: black text */
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 1rem;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  transition: all 0.5s;
+}
+
+.service-details button.next-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  left: 0;
+  background: rgb(47, 46, 46);
+  opacity: 0;
+  z-index: -1;
+  transition: all 0.5s;
+}
+
+.service-details button.next-btn:hover {
+  color: #fff;
+}
+
+.service-details button.next-btn:hover::before {
+  left: 0;
+  right: 0;
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .service-details {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .service-details {
+    padding: 0.5rem;
+  }
+}

@@ -1,0 +1,340 @@
+.car-detail-page {
+  min-height: 100vh;
+  background: #ffffff;
+  color: #000000;
+  overflow-x: hidden;
+}
+
+/* ===== HERO SECTION ===== */
+.hero-section {
+  position: relative;
+  height: auto;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.title-section-header {
+  padding: 5rem 4rem 2rem;
+  background: #ffffff;
+  z-index: 10;
+}
+
+.hero-image-container {
+  position: relative;
+  width: 100%;
+  height: 50vh;
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9f9f9;
+}
+
+.hero-image {
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Slider Navigation */
+.slider-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(10px);
+  color: #000000;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 10;
+  opacity: 0.7;
+}
+
+.slider-nav:hover {
+  background: #D4AF37;
+  color: #000000;
+  opacity: 1;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.slider-nav.prev {
+  left: 2rem;
+}
+
+.slider-nav.next {
+  right: 2rem;
+}
+
+/* Hero Title Overlay removed in favor of title-section-header */
+
+.car-title {
+  font-family: 'Playfair Display', serif;
+  /* Automatic scale logic based on viewport width */
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  color: #000000;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.02em;
+}
+
+.title-accent-line {
+  width: 120px;
+  height: 4px;
+  background: var(--accent-color, #D4AF37);
+  margin-top: 1rem;
+  transition: background-color 0.6s ease;
+}
+
+/* ===== PROGRESS BAR ===== */
+.slider-progress-container {
+  width: 100%;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.slider-progress-bar {
+  height: 100%;
+  width: 0;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ===== FULLSCREEN OVERLAY ===== */
+.fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+  padding: 2rem;
+}
+
+.fullscreen-overlay img {
+  max-width: 95%;
+  max-height: 95vh;
+  object-fit: contain;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+}
+
+.fullscreen-close {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 3rem;
+  cursor: pointer;
+  z-index: 2001;
+  line-height: 1;
+  padding: 0.5rem;
+}
+
+/* ===== CONTENT SECTION ===== */
+.content-section {
+  padding: 4rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #ffffff;
+  color: #000000;
+}
+
+.content-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+}
+
+/* Specifications Column */
+.specifications-column {
+  padding-right: 2rem;
+}
+
+.section-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--accent-color, #D4AF37);
+  margin-bottom: 2rem;
+  letter-spacing: 0.05em;
+  transition: color 0.6s ease;
+}
+
+.spec-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.spec-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--accent-color, rgba(212, 175, 55, 0.2));
+  transition: border-color 0.6s ease;
+}
+
+.spec-label {
+  font-size: 0.95rem;
+  color: var(--accent-color, #D4AF37);
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.6s ease;
+}
+
+.spec-value {
+  font-size: 1.1rem;
+  color: #000000;
+  font-weight: 300;
+}
+
+.description-section {
+  margin-top: 3rem;
+}
+
+.description-heading {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #000000;
+  margin-bottom: 1rem;
+}
+
+.description-text {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: rgba(0, 0, 0, 0.75);
+  font-weight: 300;
+}
+
+/* Provenance Column */
+.provenance-column {
+  padding-left: 2rem;
+  border-left: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.provenance-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  line-height: 1.9;
+  color: rgba(0, 0, 0, 0.75);
+  font-weight: 300;
+  text-align: justify;
+}
+
+
+/* ===== TABLET ===== */
+@media (max-width: 1024px) {
+  .content-wrapper {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .specifications-column,
+  .provenance-column {
+    padding: 0;
+    border: none;
+  }
+
+  .provenance-column {
+    padding-top: 2rem;
+    border-top: 1px solid var(--accent-color, rgba(212, 175, 55, 0.2));
+  }
+
+  .car-title {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .title-section-header {
+    padding: 3rem 1.5rem 1rem;
+  }
+
+  .hero-image-container {
+    height: 40vh;
+    min-height: 300px;
+  }
+
+  .hero-title-overlay {
+    bottom: 2rem;
+    left: 2rem;
+  }
+
+  .car-title {
+    font-size: 2.5rem;
+  }
+
+  .title-accent-line {
+    width: 80px;
+    height: 3px;
+  }
+
+  .content-section {
+    padding: 3rem 1.5rem;
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+  }
+
+  .provenance-text {
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  .slider-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+  }
+
+  .slider-nav.prev {
+    left: 1rem;
+  }
+
+  .slider-nav.next {
+    right: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .car-title {
+    font-size: 2rem;
+  }
+
+  .content-wrapper {
+    gap: 2rem;
+  }
+
+  .spec-grid {
+    gap: 1rem;
+  }
+
+  .spec-label {
+    font-size: 0.85rem;
+  }
+
+  .spec-value {
+    font-size: 1rem;
+  }
+}
