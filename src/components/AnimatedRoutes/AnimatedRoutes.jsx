@@ -9,6 +9,7 @@ import BookOnlinePage from '../../pages/BookOnlinePage/BookOnlinePage';
 import ServiceReadPage from '../../pages/ServiceReadPage/ServiceReadPage';
 import SessionPage from '../../pages/SessionPage/SessionPage';
 import PaymentPage from '../../pages/PaymentPage/PaymentPage';
+import AuthStatusPage from '../../pages/AuthStatusPage/AuthStatusPage';
 import NotFoundPage from '../../pages/NotFoundPage/NotFoundPage';
 
 const AnimatedRoutes = () => {
@@ -24,6 +25,14 @@ const AnimatedRoutes = () => {
                             element={
                                 <PageTransition>
                                     <HomePage />
+                                </PageTransition>
+                            }
+                        />
+                        <Route
+                            path="/login"
+                            element={
+                                <PageTransition>
+                                    <AuthStatusPage />
                                 </PageTransition>
                             }
                         />

@@ -9,6 +9,15 @@ export default function SmoothFollower() {
     const posRef = useRef(null);
     const bubbleRef = useRef(null);
 
+    // Skip rendering on touch devices
+    const isTouchDevice = typeof window !== 'undefined' && (
+        window.matchMedia('(pointer: coarse)').matches ||
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0
+    );
+
+    if (isTouchDevice) return null;
+
     useEffect(() => {
         const posEl = posRef.current;
         const bubble = bubbleRef.current;

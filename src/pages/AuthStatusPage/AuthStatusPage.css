@@ -1,0 +1,99 @@
+.auth-status-container {
+    height: 100vh;
+    width: 100%;
+    background-color: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    font-family: 'Lato', sans-serif;
+}
+
+.auth-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.07;
+    filter: grayscale(100%);
+    pointer-events: none;
+}
+
+.auth-content {
+    text-align: center;
+    z-index: 1;
+    max-width: 800px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.auth-header {
+    margin-bottom: 1rem;
+}
+
+.est-text {
+    font-size: 0.8rem;
+    letter-spacing: 5px;
+    color: #D4AF37;
+    font-weight: 300;
+}
+
+.auth-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0;
+    color: #f5f5f5;
+    letter-spacing: 2px;
+}
+
+.auth-subtext {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #888;
+    font-weight: 300;
+    letter-spacing: 1px;
+}
+
+.back-btn {
+    background: transparent;
+    border: 1px solid #D4AF37;
+    color: #D4AF37;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.craft-text {
+    margin-top: 3rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: #444;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .auth-bg-overlay {
+        opacity: 0.1;
+    }
+
+    .auth-title {
+        font-size: 2.5rem;
+    }
+
+    .auth-subtext {
+        font-size: 1rem;
+    }
+}

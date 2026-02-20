@@ -8,7 +8,7 @@ import {
   Mail,
   Info,
   CalendarDays,
-  LogOut,
+  LogIn,
   Menu,
   X
 } from 'lucide-react';
@@ -21,7 +21,7 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'CONTACT US', icon: Mail },
   { id: 'about-us', label: 'ABOUT US', icon: Info },
   { id: 'book', label: 'BOOK ONLINE', icon: CalendarDays, isRoute: true },
-  { id: 'logout', label: 'LOG OUT', icon: LogOut },
+  { id: 'login', label: 'LOG IN', icon: LogIn },
 ];
 
 function Navbar() {
@@ -138,8 +138,8 @@ function Navbar() {
   const handleNavClick = (item) => {
     if (item.isRoute) {
       navigate('/book');
-    } else if (item.id === 'logout') {
-      // Handle logout
+    } else if (item.id === 'login') {
+      navigate('/login');
     } else {
       goToSection(item.id);
     }

@@ -4,7 +4,7 @@ import Footer from '../components/Footer/Footer';
 
 function MainLayout({ children }) {
   const location = useLocation();
-  const hideNavbarRoutes = ['/book', '/book/details', '/session', '/payment'];
+  const hideNavbarRoutes = ['/book', '/book/details', '/session', '/payment', '/login'];
   const isCarDetailPage = location.pathname.startsWith('/car/');
   const shouldHideNavbar = isCarDetailPage || hideNavbarRoutes.includes(location.pathname);
 
