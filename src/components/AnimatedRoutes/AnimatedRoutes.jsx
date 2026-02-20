@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import MainLayout from '../../layouts/MainLayout';
@@ -14,16 +15,21 @@ import NotFoundPage from '../../pages/NotFoundPage/NotFoundPage';
 
 const AnimatedRoutes = () => {
     const location = useLocation();
+    const [hasMountedOnce, setHasMountedOnce] = useState(false);
+
+    useEffect(() => {
+        setHasMountedOnce(true);
+    }, []);
 
     return (
         <MainLayout>
             <div className="page-transition-container">
-                <AnimatePresence initial={false}>
+                <AnimatePresence>
                     <Routes location={location} key={location.pathname}>
                         <Route
                             path="/"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <HomePage />
                                 </PageTransition>
                             }
@@ -31,7 +37,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/login"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <AuthStatusPage />
                                 </PageTransition>
                             }
@@ -39,7 +45,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/book"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <BookOnlinePage />
                                 </PageTransition>
                             }
@@ -47,7 +53,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/book/details"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <ServiceReadPage />
                                 </PageTransition>
                             }
@@ -55,7 +61,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/session"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <SessionPage />
                                 </PageTransition>
                             }
@@ -63,7 +69,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/payment"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <PaymentPage />
                                 </PageTransition>
                             }
@@ -71,7 +77,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="/car/:carId"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <CarDetailPage />
                                 </PageTransition>
                             }
@@ -79,7 +85,7 @@ const AnimatedRoutes = () => {
                         <Route
                             path="*"
                             element={
-                                <PageTransition>
+                                <PageTransition skipInitial={!hasMountedOnce}>
                                     <NotFoundPage />
                                 </PageTransition>
                             }

@@ -8,7 +8,7 @@ import { useLocation } from 'react-router-dom';
  * Defaults to a "cube" 3D transition, but uses a "simple" fade/scale 
  * transition when entering the Home/Hero section to reduce visual weight.
  */
-const PageTransition = ({ children }) => {
+const PageTransition = ({ children, skipInitial = false }) => {
     const location = useLocation();
     const isHome = location.pathname === '/';
 
@@ -46,7 +46,7 @@ const PageTransition = ({ children }) => {
 
     return (
         <motion.div
-            initial={isHome ? extraSmoothVariants.initial : cubeVariants.initial}
+            initial={skipInitial ? false : (isHome ? extraSmoothVariants.initial : cubeVariants.initial)}
             animate={isHome ? extraSmoothVariants.animate : cubeVariants.animate}
             exit={cubeVariants.exit}
             transition={{

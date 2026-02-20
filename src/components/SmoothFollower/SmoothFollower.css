@@ -46,6 +46,14 @@
   box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
 }
 
+.cursor-bubble.is-small {
+  width: 6px;
+  height: 6px;
+  background-color: rgb(212, 175, 55);
+  transform: translate(-50%, -50%) scale(1);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+}
+
 .cursor-bubble.has-text {
   width: 80px;
   height: 80px;

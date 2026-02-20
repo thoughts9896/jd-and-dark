@@ -28,13 +28,28 @@ export default function SmoothFollower() {
         };
 
         const handleMouseEnter = (e) => {
-            bubble.classList.add('is-hovering');
+            const tagName = e.currentTarget.tagName.toLowerCase();
+            const isSmall = tagName === 'button' ||
+                tagName === 'a' ||
+                tagName === 'input' ||
+                tagName === 'textarea' ||
+                tagName === 'select' ||
+                e.currentTarget.classList.contains('nav-btn') ||
+                e.currentTarget.classList.contains('btn');
+
+            if (isSmall) {
+                bubble.classList.add('is-small');
+            } else {
+                bubble.classList.add('is-hovering');
+            }
+
             if (e.currentTarget.dataset.cursor === 'click') {
                 bubble.classList.add('has-text');
             }
         };
         const handleMouseLeave = () => {
             bubble.classList.remove('is-hovering');
+            bubble.classList.remove('is-small');
             bubble.classList.remove('has-text');
         };
 

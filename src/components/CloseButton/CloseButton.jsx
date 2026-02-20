@@ -7,13 +7,6 @@ function CloseButton() {
 
     const handleClose = () => {
         navigate('/');
-        // Wait for navigation to complete, then scroll to hero
-        setTimeout(() => {
-            const heroSection = document.getElementById('home');
-            if (heroSection) {
-                heroSection.scrollIntoView({ behavior: 'smooth' });
-            }
-        }, 100);
     };
 
     return (

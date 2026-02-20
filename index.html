@@ -33,11 +33,68 @@
     <link rel="canonical" href="https://vintage-car-react.vercel.app/" />
     <title>Vintage Car</title>
 
+    <script>
+      window.__bootStart = performance.now();
+    </script>
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        background: #0f0f0f;
+        color: #d4af37;
+        opacity: 1;
+        transition: opacity 120ms ease;
+      }
+
+      #boot-loader.boot-loader--hide {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .boot-loader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        font-family: "Playfair Display", serif;
+        letter-spacing: 0.22em;
+      }
+
+      .boot-loader-line {
+        width: min(180px, 42vw);
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          rgba(212, 175, 55, 0.15),
+          rgba(212, 175, 55, 1),
+          rgba(212, 175, 55, 0.15)
+        );
+        transform-origin: center;
+        animation: boot-loader-pulse 900ms ease-in-out infinite;
+      }
+
+      @keyframes boot-loader-pulse {
+        0%,
+        100% {
+          opacity: 0.65;
+          transform: scaleX(0.55);
+        }
+        50% {
+          opacity: 1;
+          transform: scaleX(1);
+        }
+      }
+    </style>
+
     <!-- Preload the hero first frame for faster LCP -->
     <link
       rel="preload"
       as="image"
-      href="/frames/frame_0000_0.00s.jpg"
+      href="/frames/frame_0000_0.00s.webp"
+      type="image/webp"
       fetchpriority="high"
     />
 
@@ -51,6 +108,13 @@
   </head>
 
   <body>
+    <div id="boot-loader" role="status" aria-live="polite" aria-label="Loading website">
+      <div class="boot-loader-inner">
+        <span>VINTAGE CAR</span>
+        <div class="boot-loader-line"></div>
+      </div>
+    </div>
+
     <!-- SVG Filter for Liquid Glass Effect -->
     <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
       <defs>

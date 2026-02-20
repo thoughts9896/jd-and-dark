@@ -18,7 +18,7 @@ export default function useScrollReveal(variant = 'fadeUp', delay = 0, duration 
         // Base animation config
         const baseConfig = {
             viewport: {
-                once: false,
+                once: true,
                 amount: 0.3,
                 margin: "0px 0px -100px 0px"
             },

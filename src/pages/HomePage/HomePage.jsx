@@ -6,9 +6,9 @@ import ContactForm from '../../components/ContactForm/ContactForm';
 import cars from '../../assets/data/cars';
 import useScrollFrames from '../../hooks/useScrollFrames';
 import useScrollReveal from '../../hooks/useScrollReveal';
-import drilImg from '../../assets/images/dril.png';
-import colorpalImg from '../../assets/images/colorpal.png';
-import paintImg from '../../assets/images/paint.png';
+import drilImg from '../../assets/images/dril.webp';
+import colorpalImg from '../../assets/images/colorpal.webp';
+import paintImg from '../../assets/images/paint.webp';
 import bcgImg from '../../assets/images/bcg.jpg';
 import sceneImg from '../../assets/images/scene.avif';
 import caravifImg from '../../assets/images/caravif.avif';
@@ -36,7 +36,7 @@ function HomePage() {
   const location = useLocation();
   const { wrapperRef, stickyRef, canvasRef, isLoaded } = useScrollFrames();
   const carsCollectionRef = useRef(null);
-  const carsInView = useInView(carsCollectionRef, { once: false, amount: 0.1 });
+  const carsInView = useInView(carsCollectionRef, { once: true, amount: 0.1 });
 
   // Track scroll progress for blur effect
   const { scrollYProgress } = useScroll({
@@ -62,13 +62,16 @@ function HomePage() {
     if (location.hash) {
       const target = document.querySelector(location.hash);
       if (target) {
-        setTimeout(() => {
-          if (window.__lenis) {
-            window.__lenis.scrollTo(target, { offset: -80, duration: 1.4 });
-          } else {
-            target.scrollIntoView({ behavior: 'smooth' });
-          }
-        }, 100);
+        const isHomeTarget = location.hash === '#home';
+        if (window.__lenis) {
+          window.__lenis.scrollTo(target, {
+            offset: -80,
+            duration: isHomeTarget ? 0 : 1.4,
+            immediate: isHomeTarget,
+          });
+        } else {
+          target.scrollIntoView({ behavior: isHomeTarget ? 'auto' : 'smooth' });
+        }
       }
     }
   }, [location]);
@@ -86,7 +89,7 @@ function HomePage() {
             style={{
               filter,
               scale: 1.25,
-              backgroundImage: !isLoaded ? 'url(/frames/frame_0000_0.00s.jpg)' : 'none',
+              backgroundImage: !isLoaded ? 'url(/frames/frame_0000_0.00s.webp)' : 'none',
               backgroundSize: 'cover',
               backgroundPosition: 'center'
             }}
@@ -156,7 +159,7 @@ function HomePage() {
           className="heading relative"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
+          viewport={{ once: true }}
           transition={{ duration: 0.5, ease: 'easeOut' }}
         >
           OUR WORK
@@ -165,7 +168,7 @@ function HomePage() {
           className="heading relative"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: false, amount: 0.2, margin: "-100px" }}
+          viewport={{ once: true, amount: 0.2, margin: "-100px" }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
           ___
@@ -174,7 +177,7 @@ function HomePage() {
           className="subheading relative"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false }}
+          viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
         >
           A collection of cars we have renovated with renovated with passion

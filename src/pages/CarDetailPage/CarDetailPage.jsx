@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import BackButton from '../../components/BackButton/BackButton';
 import CloseButton from '../../components/CloseButton/CloseButton';
@@ -9,13 +9,11 @@ import './CarDetailPage.css';
 
 function CarDetailPage() {
   const { carId } = useParams();
-  const navigate = useNavigate();
   const startIndex = cars.findIndex((c) => c.id === Number(carId));
   const [currentIndex, setCurrentIndex] = useState(
     startIndex >= 0 ? startIndex : 0
   );
   const [direction, setDirection] = useState(0);
-  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const currentCar = cars[currentIndex];
   const accentColor = useImageColor(currentCar.image);
@@ -69,7 +67,7 @@ function CarDetailPage() {
             transition={{ duration: 0.6 }}
             className="car-title"
             style={{
-              fontSize: currentCar.title.length > 15
+              fontSize: currentCar.title.length > 30
                 ? 'clamp(1.5rem, 6vw, 3rem)'
                 : 'var(--base-title-size, clamp(2rem, 8vw, 4rem))'
             }}
@@ -94,16 +92,37 @@ function CarDetailPage() {
                 x: { type: 'spring', stiffness: 300, damping: 30 },
                 opacity: { duration: 0.2 },
               }}
+              draggable="false"
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.6}
+              onDragEnd={(e, { offset }) => {
+                const swipeThreshold = 50;
+                if (offset.x < -swipeThreshold) {
+                  next();
+                } else if (offset.x > swipeThreshold) {
+                  prev();
+                }
+              }}
               className="hero-image"
-              onClick={() => setIsFullscreen(true)}
-              style={{ cursor: 'zoom-in' }}
+              style={{ touchAction: 'none' }}
             />
           </AnimatePresence>
 
-          <button className="slider-nav prev" onClick={prev}>
+          <button
+            className="slider-nav prev"
+            onClick={prev}
+            type="button"
+            aria-label="View previous car"
+          >
             &#10094;
           </button>
-          <button className="slider-nav next" onClick={next}>
+          <button
+            className="slider-nav next"
+            onClick={next}
+            type="button"
+            aria-label="View next car"
+          >
             &#10095;
           </button>
         </div>
@@ -184,39 +203,6 @@ function CarDetailPage() {
           </motion.div>
         </div>
       </div>
-      {/* Fullscreen Overlay */}
-      <AnimatePresence>
-        {isFullscreen && (
-          <motion.div
-            className="fullscreen-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setIsFullscreen(false)}
-          >
-            <motion.button
-              className="fullscreen-close"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsFullscreen(false);
-              }}
-            >
-              ×
-            </motion.button>
-            <motion.img
-              src={currentCar.image}
-              alt={currentCar.title}
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
