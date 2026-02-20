@@ -5,7 +5,7 @@ import HeartButton from '../HeartButton/HeartButton';
 const cardVariants = {
     hidden: (scatter) => ({
         opacity: 0,
-        x: typeof window !== 'undefined' && window.innerWidth < 642 ? 0 : scatter.x,
+        x: typeof window !== 'undefined' && window.innerWidth <= 1240 ? 0 : scatter.x,
         y: scatter.y,
         rotate: scatter.rotate,
         scale: 0.6

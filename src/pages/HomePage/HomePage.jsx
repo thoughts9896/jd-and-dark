@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import CarCard from '../../components/CarCard/CarCard';
 import ContactForm from '../../components/ContactForm/ContactForm';
 import cars from '../../assets/data/cars';
@@ -35,6 +35,8 @@ const galleryContainerVariants = {
 function HomePage() {
   const location = useLocation();
   const { wrapperRef, stickyRef, canvasRef, isLoaded } = useScrollFrames();
+  const carsCollectionRef = useRef(null);
+  const carsInView = useInView(carsCollectionRef, { once: false, amount: 0.1 });
 
   // Track scroll progress for blur effect
   const { scrollYProgress } = useScroll({
@@ -163,7 +165,7 @@ function HomePage() {
           className="heading relative"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: false }}
+          viewport={{ once: false, amount: 0.2, margin: "-100px" }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
         >
           ___
@@ -178,11 +180,11 @@ function HomePage() {
           A collection of cars we have renovated with renovated with passion
         </motion.p>
         <motion.div
+          ref={carsCollectionRef}
           className="cars_collection relative"
           variants={galleryContainerVariants}
           initial="hidden"
-          whileInView="visible"
-          viewport={{ once: false, amount: 0.1 }}
+          animate={carsInView ? "visible" : "hidden"}
         >
           {cars.map((car, index) => (
             <CarCard key={car.id} car={car} scatter={scatterPositions[index]} />

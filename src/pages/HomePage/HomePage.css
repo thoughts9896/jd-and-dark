@@ -2,7 +2,7 @@
   height: 325vh;
   position: relative;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
 }
 
 .hero-sticky {
@@ -10,14 +10,14 @@
   top: 0;
   height: 100vh;
   width: 100%;
-  max-width: 100vw;
+  max-width: 100%;
   isolation: isolate;
   overflow: hidden;
 }
 
 .hero-canvas {
   display: block;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   object-fit: cover;
   will-change: transform, filter;
@@ -90,8 +90,6 @@
   height: auto;
   padding: 4rem 1rem;
   overflow-x: hidden;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 60vh;
 }
 
 .services .upper {
@@ -145,8 +143,6 @@
   font-family: "Lato", serif;
   text-align: center;
   overflow-x: hidden;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 80vh;
 }
 
 .past_work .heading {
@@ -169,6 +165,7 @@
   gap: 4px;
   margin-top: 3rem;
   position: relative;
+  overflow-x: hidden;
 }
 
 .cars_collection .car-img {
@@ -271,8 +268,6 @@
   align-items: center;
   padding: 3rem 1rem;
   overflow-x: hidden;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 50vh;
 }
 
 .about-us h2 {
@@ -316,8 +311,6 @@
   background-attachment: fixed;
   background-size: cover;
   background-position: center;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 65vh;
 }
 
 .contact {
@@ -358,6 +351,7 @@
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
   color: black;
   border: none;
+  overflow-x: hidden;
 }
 
 .cont-dtls h2 {

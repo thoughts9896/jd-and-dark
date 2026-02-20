@@ -13,6 +13,7 @@ export default function useScrollReveal(variant = 'fadeUp', delay = 0, duration 
     const animations = useMemo(() => {
         // Check for reduced motion preference
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isNarrowViewport = typeof window !== 'undefined' && window.innerWidth <= 1240;
 
         // Base animation config
         const baseConfig = {
@@ -39,11 +40,11 @@ export default function useScrollReveal(variant = 'fadeUp', delay = 0, duration 
                 whileInView: { opacity: 1, y: 0 }
             },
             fadeLeft: {
-                initial: { opacity: 0, x: prefersReducedMotion ? 0 : 60 },
+                initial: { opacity: 0, x: prefersReducedMotion || isNarrowViewport ? 0 : 60 },
                 whileInView: { opacity: 1, x: 0 }
             },
             fadeRight: {
-                initial: { opacity: 0, x: prefersReducedMotion ? 0 : -60 },
+                initial: { opacity: 0, x: prefersReducedMotion || isNarrowViewport ? 0 : -60 },
                 whileInView: { opacity: 1, x: 0 }
             },
             scale: {

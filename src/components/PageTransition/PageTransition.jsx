@@ -14,9 +14,9 @@ const PageTransition = ({ children }) => {
 
     // Cube variants (Snappy 3D movement)
     const cubeVariants = {
-        initial: { opacity: 0, rotateY: 90, x: '100%', transformOrigin: 'left' },
+        initial: { opacity: 0, rotateY: 90, transformOrigin: 'left' },
         animate: { opacity: 1, rotateY: 0, x: 0 },
-        exit: { opacity: 0, rotateY: -90, x: '-100%', transformOrigin: 'right' }
+        exit: { opacity: 0, rotateY: -90, transformOrigin: 'right' }
     };
 
     /**
