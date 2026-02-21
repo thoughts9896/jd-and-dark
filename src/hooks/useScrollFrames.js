@@ -3,6 +3,16 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 const FRAME_COUNT = 240;
 const FRAME_LOAD_CONCURRENCY = 4;
 
+// ─── Module-level singletons ──────────────────────────────────────────────────
+// Survive React unmount/remount and route changes.
+// globalFrameCache: decoded ImageBitmaps, null until loaded.
+// firstFramePromise: shared Promise so StrictMode's double-invoke shares one fetch.
+// globalBackgroundPreloadStarted: guard so background queue only starts once.
+const globalFrameCache = new Array(FRAME_COUNT).fill(null);
+let firstFramePromise = null;
+let globalBackgroundPreloadStarted = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 function getFrameSrc(index) {
   const num = String(index).padStart(4, '0');
   const time = (index / 30).toFixed(2);
@@ -13,7 +23,6 @@ export default function useScrollFrames() {
   const wrapperRef = useRef(null);
   const stickyRef = useRef(null);
   const canvasRef = useRef(null);
-  const imagesRef = useRef([]);
   const currentFrameRef = useRef(-1);
   const rafIdRef = useRef(0);
   const rafPendingRef = useRef(false);
@@ -33,13 +42,13 @@ export default function useScrollFrames() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const img = imagesRef.current[frameIndex];
-    if (!img || !img.complete) return;
+    const img = globalFrameCache[frameIndex];
+    if (!img) return;
 
     const cw = canvas.width;
     const ch = canvas.height;
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
+    const iw = img.width;
+    const ih = img.height;
 
     // object-fit: cover math
     const scale = Math.max(cw / iw, ch / ih);
@@ -51,71 +60,101 @@ export default function useScrollFrames() {
     ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
   }, []);
 
-  // Load first frame immediately, then preload remaining frames in idle time.
+  // ── Frame loading effect ──────────────────────────────────────────────────
   useEffect(() => {
     let isActive = true;
-    const images = new Array(FRAME_COUNT);
-    imagesRef.current = images;
 
     const startBackgroundPreload = () => {
+      // Guard: only one background queue ever runs, even across StrictMode
+      // double-invokes or re-mounts.
+      if (globalBackgroundPreloadStarted) return;
+      globalBackgroundPreloadStarted = true;
+
       const queue = Array.from({ length: FRAME_COUNT - 1 }, (_, i) => i + 1);
       let inFlight = 0;
 
       const pump = () => {
-        if (!isActive) return;
         while (inFlight < FRAME_LOAD_CONCURRENCY && queue.length > 0) {
           const frameIndex = queue.shift();
-          const img = new Image();
-          img.decoding = 'async';
-          images[frameIndex] = img;
+          // Skip if already cached (e.g. a previous visit loaded some frames)
+          if (globalFrameCache[frameIndex]) {
+            pump();
+            return;
+          }
           inFlight += 1;
 
-          const finalize = () => {
-            inFlight -= 1;
-            pump();
-          };
-
-          img.onload = finalize;
-          img.onerror = finalize;
-          img.src = getFrameSrc(frameIndex);
+          (async () => {
+            try {
+              const response = await fetch(getFrameSrc(frameIndex), { cache: 'force-cache' });
+              const blob = await response.blob();
+              globalFrameCache[frameIndex] = await createImageBitmap(blob);
+            } catch (e) {
+              console.error(`Failed to preload frame ${frameIndex}`, e);
+            } finally {
+              inFlight -= 1;
+              pump();
+            }
+          })();
         }
       };
 
       pump();
     };
 
-    const firstFrame = new Image();
-    firstFrame.decoding = 'async';
-    firstFrame.fetchPriority = 'high';
-    images[0] = firstFrame;
+    (async () => {
+      // ── Fast path: warm cache from a previous route visit ─────────────────
+      // Frame 0 already decoded — skip all network work; instant re-render.
+      if (globalFrameCache[0]) {
+        if (!isActive) return;
+        syncCanvasSize();
+        const frameToShow = currentFrameRef.current >= 0 ? currentFrameRef.current : 0;
+        drawFrame(frameToShow);
+        setIsLoaded(true);
+        // Background preload may still be in progress from first visit; no-op if done.
+        startBackgroundPreload();
+        return;
+      }
 
-    firstFrame.onload = () => {
+      // ── Slow path: first-ever load ─────────────────────────────────────────
+      // Create the promise once; StrictMode's second invocation awaits the SAME
+      // promise, so only one fetch ever fires for frame 0.
+      if (!firstFramePromise) {
+        firstFramePromise = (async () => {
+          const response = await fetch(getFrameSrc(0), { priority: 'high' });
+          const blob = await response.blob();
+          globalFrameCache[0] = await createImageBitmap(blob);
+        })();
+      }
+
+      try {
+        await firstFramePromise;
+      } catch (e) {
+        console.error('Failed to load first frame', e);
+        if (!isActive) return;
+        setIsLoaded(true);
+        return;
+      }
+
+      // Only the invocation that is still "active" at this point wins and
+      // renders. StrictMode cleanup sets isActive=false on the first run,
+      // so the second run always wins in development.
       if (!isActive) return;
+
       syncCanvasSize();
       currentFrameRef.current = 0;
       drawFrame(0);
       setIsLoaded(true);
 
+      // Kick off background preload for frames 1–239 during idle time.
       if ('requestIdleCallback' in window) {
         idleCallbackRef.current = window.requestIdleCallback(
-          () => {
-            if (isActive) startBackgroundPreload();
-          },
+          startBackgroundPreload,
           { timeout: 1200 }
         );
       } else {
-        preloadTimerRef.current = window.setTimeout(() => {
-          if (isActive) startBackgroundPreload();
-        }, 180);
+        preloadTimerRef.current = window.setTimeout(startBackgroundPreload, 180);
       }
-    };
-
-    firstFrame.onerror = () => {
-      if (!isActive) return;
-      setIsLoaded(true);
-    };
-
-    firstFrame.src = getFrameSrc(0);
+    })();
 
     return () => {
       isActive = false;
@@ -126,7 +165,7 @@ export default function useScrollFrames() {
     };
   }, [drawFrame, syncCanvasSize]);
 
-  // Scroll handler
+  // ── Scroll handler ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!isLoaded) return;
 
@@ -151,8 +190,8 @@ export default function useScrollFrames() {
         Math.floor(scrollProgress * (FRAME_COUNT - 1))
       );
 
-      const nextImage = imagesRef.current[frameIndex];
-      if (!nextImage || !nextImage.complete) return;
+      const nextImage = globalFrameCache[frameIndex];
+      if (!nextImage) return;
 
       if (frameIndex !== currentFrameRef.current) {
         currentFrameRef.current = frameIndex;
@@ -179,7 +218,7 @@ export default function useScrollFrames() {
     };
   }, [isLoaded, drawFrame]);
 
-  // Resize handler
+  // ── Resize handler ────────────────────────────────────────────────────────
   useEffect(() => {
     const sticky = stickyRef.current;
     if (!sticky) return;

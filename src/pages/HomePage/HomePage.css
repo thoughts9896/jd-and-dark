@@ -245,32 +245,6 @@
   transform: translateY(0);
 }
 
-.like {
-  border: none;
-  background: none;
-}
-
-.cars_collection .like {
-  top: 12%;
-  right: 30%;
-  visibility: hidden;
-  z-index: 2;
-}
-
-.cars_collection .share {
-  top: 12%;
-  left: 30%;
-  visibility: hidden;
-  z-index: 2;
-}
-
-.car-img:hover .like {
-  visibility: visible;
-}
-
-.car-img:hover .share {
-  visibility: visible;
-}
 
 .about-us {
   min-height: 50vh;
@@ -545,8 +519,12 @@
 @media (max-width: 768px) {
 
   /* Disable fixed parallax on tablet — causes full-page repaints */
+  /* Also drop the 243KB scene.avif — not worth loading on smaller screens */
   .scene {
     background-attachment: scroll;
+    background-image: none;
+    background-color: #0f0f0f;
+    height: 40vh;
   }
 
   .srvc_detail img {
@@ -604,11 +582,8 @@
   .queries .submit-btn {
     max-width: 100%;
   }
-
-  .scene {
-    height: 40vh;
-  }
 }
+
 
 /* ===== MOBILE ===== */
 @media (max-width: 480px) {
@@ -671,6 +646,8 @@
   .scene {
     height: 30vh;
     background-attachment: scroll;
+    background-image: none;
+    background-color: #0f0f0f;
   }
 
   .cont-dtls {

@@ -38,36 +38,41 @@
 }
 
 /* scale(2.3) ≈ 14 → 32px; scale(0.43) ≈ 14 → 6px */
-.cursor-bubble.is-hovering {
+.cursor-pos.is-hovering .cursor-bubble {
   transform: translate(-50%, -50%) scale(2.3);
   box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
 }
 
-.cursor-bubble.is-small {
+.cursor-pos.is-small .cursor-bubble {
   transform: translate(-50%, -50%) scale(0.43);
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
 }
 
 /* scale(5.7) ≈ 14 → 80px */
-.cursor-bubble.has-text {
+.cursor-pos.has-text .cursor-bubble {
   transform: translate(-50%, -50%) scale(5.7);
 }
 
 .cursor-text {
+  position: absolute;
+  top: 0;
+  left: 0;
   color: #000;
   font-family: 'Dancing Script', cursive;
   font-weight: 700;
-  font-size: 24px;
+  font-size: 18px;
+  white-space: nowrap;
   opacity: 0;
-  transform: scale(0.5);
+  transform: translate(-50%, -50%) scale(0.5);
   /* 'all' replaced with explicit compositor props only */
   transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1),
     transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: none;
   user-select: none;
+  z-index: 10000;
 }
 
-.cursor-bubble.has-text .cursor-text {
+.cursor-pos.has-text .cursor-text {
   opacity: 1;
-  transform: scale(1);
+  transform: translate(-50%, -50%) scale(1);
 }

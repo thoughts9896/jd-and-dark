@@ -38,19 +38,19 @@ export default function SmoothFollower() {
                 e.currentTarget.classList.contains('btn');
 
             if (isSmall) {
-                bubble.classList.add('is-small');
+                posEl.classList.add('is-small');
             } else {
-                bubble.classList.add('is-hovering');
+                posEl.classList.add('is-hovering');
             }
 
             if (e.currentTarget.dataset.cursor === 'click') {
-                bubble.classList.add('has-text');
+                posEl.classList.add('has-text');
             }
         };
         const handleMouseLeave = () => {
-            bubble.classList.remove('is-hovering');
-            bubble.classList.remove('is-small');
-            bubble.classList.remove('has-text');
+            posEl.classList.remove('is-hovering');
+            posEl.classList.remove('is-small');
+            posEl.classList.remove('has-text');
         };
 
         window.addEventListener('mousemove', handleMouseMove);
@@ -117,9 +117,8 @@ export default function SmoothFollower() {
             {/* posRef: handles position via direct transform, no CSS transition */}
             <div ref={posRef} className="cursor-pos">
                 {/* bubbleRef: handles visual size/scale with CSS transitions */}
-                <div ref={bubbleRef} className="cursor-bubble">
-                    <span className="cursor-text">click</span>
-                </div>
+                <div ref={bubbleRef} className="cursor-bubble" />
+                <span className="cursor-text">click</span>
             </div>
         </div>
     );

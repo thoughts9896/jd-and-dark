@@ -1,17 +1,13 @@
 import { useEffect, useRef } from 'react';
 import './Preloader.css';
 
-// All static images to preload
-const STATIC_IMAGES = ['/frames/frame_0000_0.00s.webp'];
-
-function buildImageUrls() {
-    return Object.values(
-        import.meta.glob(
-            '../../assets/images/*.{webp,jpg,jpeg,png,avif,gif}',
-            { eager: true, import: 'default' }
-        )
-    );
-}
+// Only above-fold critical images that are NOT already loading='lazy'.
+// Everything else (car portfolio, service icons, contact section, below-fold
+// backgrounds) has loading='lazy' on its <img> tag or loads on scroll —
+// warming those here would block the preloader for no user-visible benefit.
+const CRITICAL_IMAGES = [
+    '/frames/frame_0000_0.00s.webp', // Hero first frame — LCP target
+];
 
 function preloadImages(urls) {
     return Promise.all(
@@ -44,7 +40,7 @@ function Preloader({ onDone }) {
     useEffect(() => {
         document.documentElement.style.overflow = 'hidden';
 
-        const imageUrls = [...STATIC_IMAGES, ...buildImageUrls()];
+        const imageUrls = CRITICAL_IMAGES;
         const assetsReady = Promise.all([preloadImages(imageUrls), document.fonts.ready]);
 
         Promise.all([minTimer(3000), assetsReady]).then(() => {
