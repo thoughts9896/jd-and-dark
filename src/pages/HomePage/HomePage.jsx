@@ -51,6 +51,13 @@ function HomePage() {
     [0.3, 0.85]
   );
 
+  // Blur the canvas as user scrolls — text layer sits above and stays sharp
+  const canvasBlur = useTransform(
+    scrollYProgress,
+    [0, 0.15, 0.7, 1],
+    ['blur(0px)', 'blur(10px)', 'blur(28px)', 'blur(32px)']
+  );
+
   // Map scroll progress to text movement (move up)
   const textY = useTransform(
     scrollYProgress,
@@ -88,6 +95,7 @@ function HomePage() {
             ref={canvasRef}
             style={{
               scale: 1.25,
+              filter: canvasBlur,
               backgroundImage: !isLoaded ? 'url(/frames/frame_0000_0.00s.webp)' : 'none',
               backgroundSize: 'cover',
               backgroundPosition: 'center'

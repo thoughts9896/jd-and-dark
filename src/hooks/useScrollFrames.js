@@ -165,11 +165,44 @@ export default function useScrollFrames() {
     };
   }, [drawFrame, syncCanvasSize]);
 
-  // ── Scroll handler ────────────────────────────────────────────────────────
+  // ── Scroll handler (velocity-gated) ──────────────────────────────────────
+  // Tracks scroll velocity. During active scrolling (high velocity), frames
+  // update instantly for responsiveness. When velocity drops below threshold
+  // (Lenis momentum dying), the frame locks — eliminating the jitter of 2–3
+  // extra frames ticking past after the user lifts their finger.
   useEffect(() => {
     if (!isLoaded) return;
 
+    let lastScrollY = window.scrollY;
+    let lastTime = performance.now();
+    // Minimum scroll velocity (px/ms) to keep updating frames.
+    // Below this = momentum tail → freeze.
+    const VELOCITY_THRESHOLD = 0.3;
+    // Once frozen, require higher velocity to un-freeze (hysteresis).
+    const VELOCITY_RESUME = 0.6;
+    let frozen = false;
+
     const updateFromScroll = () => {
+      const now = performance.now();
+      const dt = now - lastTime;
+      const currentScrollY = window.scrollY;
+      const dy = Math.abs(currentScrollY - lastScrollY);
+
+      // Velocity in px/ms
+      const velocity = dt > 0 ? dy / dt : 0;
+      lastScrollY = currentScrollY;
+      lastTime = now;
+
+      // Hysteresis: once frozen, need higher velocity to resume
+      if (frozen) {
+        if (velocity < VELOCITY_RESUME) return;
+        frozen = false;
+      } else if (velocity < VELOCITY_THRESHOLD && dy > 0) {
+        // Low velocity + still moving = momentum tail → freeze
+        frozen = true;
+        return;
+      }
+
       const wrapper = wrapperRef.current;
       if (!wrapper) return;
 
@@ -177,7 +210,6 @@ export default function useScrollFrames() {
       const wrapperHeight = wrapper.offsetHeight;
       const viewportHeight = window.innerHeight;
       if (wrapperHeight <= viewportHeight) return;
-
       if (rect.bottom < -200 || rect.top > viewportHeight + 200) return;
 
       const scrollProgress = Math.min(
@@ -209,7 +241,8 @@ export default function useScrollFrames() {
     }
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    // Seed initial frame (bypass velocity gate for initial render)
+    updateFromScroll();
 
     return () => {
       window.removeEventListener('scroll', onScroll);

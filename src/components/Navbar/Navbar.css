@@ -4,6 +4,9 @@
   width: 100vw;
   top: 0;
   left: 0;
+  right: 0;
+  margin-left: auto;
+  margin-right: auto;
   z-index: 100;
   min-height: 64px;
   padding: 0 2rem;
@@ -96,6 +99,32 @@
   border-radius: 50px;
 }
 
+/* ===== FALLBACK: No backdrop-filter support ===== */
+/* Firefox < 103, older Chromium, some Linux browsers */
+@supports not (backdrop-filter: blur(1px)) {
+  .liquidGlass-effect {
+    background: rgba(15, 15, 15, 0.85);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ===== ACCESSIBILITY: Reduce Transparency ===== */
+/* Respects macOS / iOS "Reduce Transparency" setting */
+@media (prefers-reduced-transparency: reduce) {
+  .liquidGlass-effect {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(15, 15, 15, 0.92);
+  }
+
+  .liquidGlass-tint,
+  .liquidGlass-shine {
+    opacity: 0;
+  }
+}
+
+
 /* ===== NAV CONTAINER ===== */
 .nav-container {
   position: relative;
@@ -140,6 +169,7 @@
   color: #D4AF37;
   cursor: pointer;
   letter-spacing: 1px;
+  margin-left: -1rem;
   /* font-size removed from transition — triggers layout; use opacity/transform instead */
   transition: color 0.3s ease;
   white-space: nowrap;
@@ -152,11 +182,11 @@
   background-color: transparent;
   padding: 0.8rem 1.2rem;
   cursor: pointer;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 1);
   font-size: 0.9rem;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   font-family: 'Playfair Display', serif;
-  font-weight: 400;
+  font-weight: 500;
   /* padding removed from transition list — it's non-compositor */
   transition: color 0.3s;
   position: relative;
@@ -309,11 +339,11 @@
 }
 
 /* ===== PILL NAVBAR ADJUSTMENT (651px - 1199px) ===== */
+/* NOTE: nav-morphed width at this breakpoint is controlled entirely by     */
+/* Framer Motion's animate prop (getPillWidth in Navbar.jsx).               */
+/* Do NOT add a width override here — it will fight the spring animation    */
+/* mid-flight and cause visible jitter.                                     */
 @media (max-width: 1199px) and (min-width: 651px) {
-  .nav.nav-morphed {
-    width: min(80vw, 800px) !important;
-  }
-
   .nav.nav-morphed .nav-links {
     gap: 1.5rem;
   }

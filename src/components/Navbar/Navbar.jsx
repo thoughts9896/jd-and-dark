@@ -32,11 +32,21 @@ function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef(null);
   const heroHeightRef = useRef(0);
+  const isPillRef = useRef(false);
   const location = useLocation();
   const navigate = useNavigate();
 
   const isMobileView = windowWidth < 642;
   const morphed = !isHero;
+
+  // Compute concrete pixel widths for Framer Motion.
+  // CRITICAL: Framer Motion cannot interpolate CSS min() / vw strings —
+  // it snaps to the computed value at frame 1 then re-applies the string
+  // at the end, which is exactly the 2-step jitter the user sees.
+  // Always pass plain pixel numbers so FM can tween the full distance.
+  const pillWidth = windowWidth >= 651 && windowWidth <= 1199
+    ? Math.min(Math.round(windowWidth * 0.8), 800)
+    : Math.min(Math.round(windowWidth * 0.9), 1100);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
@@ -61,8 +71,12 @@ function Navbar() {
   }, [location.pathname]);
 
   // ─── IntersectionObserver: section brightness → text theme ───────────────
-  // Runs entirely off the scroll thread. Fires only when a section crosses
-  // the 40% visibility threshold — zero forced layout reads.
+  // Key fixes vs old approach:
+  // 1. IO callback `entries` only carries CHANGED elements, not all currently
+  //    intersecting ones — we maintain a persistent `visible` Map for full state.
+  // 2. rootMargin shrinks the detection zone to the top 25% of the viewport
+  //    (where the navbar actually lives) instead of the full screen.
+  // 3. Fine-grained thresholds so intersectionRatio updates continuously.
   useEffect(() => {
     const isHome = location.pathname === '/';
 
@@ -79,19 +93,46 @@ function Navbar() {
     const sections = document.querySelectorAll('[data-content-brightness]');
     if (!sections.length) return;
 
+    // Persistent map: el → { ratio, theme }
+    // Survives between IO callbacks so we always see the full intersection state.
+    const visible = new Map();
+
+    const pickTheme = () => {
+      if (!visible.size) return;
+      // The section with the highest intersectionRatio in the navbar zone
+      // is what the navbar is sitting on top of.
+      let best = null, bestRatio = -1;
+      for (const [el, data] of visible) {
+        if (data.ratio > bestRatio) {
+          bestRatio = data.ratio;
+          best = el;
+        }
+      }
+      if (best) setTextTheme(visible.get(best).theme);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        // Pick the most-visible intersecting entry
-        const intersecting = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (intersecting.length > 0) {
-          const brightness = intersecting[0].target.getAttribute('data-content-brightness');
-          setTextTheme(brightness === 'light' ? 'dark' : 'light');
-        }
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const brightness = entry.target.getAttribute('data-content-brightness');
+            visible.set(entry.target, {
+              ratio: entry.intersectionRatio,
+              theme: brightness === 'light' ? 'dark' : 'light',
+            });
+          } else {
+            visible.delete(entry.target);
+          }
+        });
+        pickTheme();
       },
-      { threshold: 0.4 }
+      {
+        // Narrow the detection zone to the top 25% of the viewport —
+        // that's where the fixed navbar sits, so that's all we need to watch.
+        rootMargin: '0px 0px -75% 0px',
+        // Fine-grained thresholds: ratio updates every 5% intersection change.
+        threshold: Array.from({ length: 21 }, (_, i) => i / 20),
+      }
     );
 
     sections.forEach(sec => observer.observe(sec));
@@ -112,13 +153,23 @@ function Navbar() {
         if (isHome) {
           const h = heroHeightRef.current;
           if (h) {
-            const isPill = scrollY > h * 0.2;
+            const PILL_ENTER = h * 0.2;
+            const PILL_EXIT = h * 0.2 - 20;
+            const isPill = isPillRef.current
+              ? scrollY > PILL_EXIT
+              : scrollY > PILL_ENTER;
+            isPillRef.current = isPill;
             const hasReachedNext = scrollY > h - 100;
             setIsHero(!isPill);
             setIsGlass(hasReachedNext);
           }
         } else {
-          const isPill = scrollY > 20;
+          const PILL_ENTER = 30;
+          const PILL_EXIT = 10;
+          const isPill = isPillRef.current
+            ? scrollY > PILL_EXIT
+            : scrollY > PILL_ENTER;
+          isPillRef.current = isPill;
           setIsHero(!isPill);
           setIsGlass(isPill);
         }
@@ -185,15 +236,29 @@ function Navbar() {
         className={`nav nav-theme-${textTheme} ${isMobileView ? 'nav-mobile-bottom' : (isHero ? 'nav-solid' : 'nav-morphed')} ${!isGlass ? 'nav-pill-solid' : ''}`}
         animate={!isMobileView ? {
           top: isHero ? 0 : 18,
-          borderRadius: isHero ? 0 : 50,
-          width: isHero ? '100vw' : 'min(90vw, 1100px)',
+          borderRadius: isHero ? 6 : 50,
+          // Use plain pixel numbers — Framer Motion cannot smoothly tween
+          // CSS string functions like '100vw' or 'min(90vw, 1100px)'.
+          // Giving it numbers means it interpolates the full distance as one
+          // continuous movement instead of snapping + re-evaluating.
+          width: isHero ? windowWidth : pillWidth,
         } : {}}
-        layout={!isMobileView}
         transition={isMobileView ? { duration: 0 } : {
-          top: { type: 'spring', stiffness: 280, damping: 28, mass: 1 },
-          borderRadius: { type: 'spring', stiffness: 260, damping: 24, mass: 1 },
-          width: { type: 'spring', stiffness: 240, damping: 26, mass: 1 },
-          layout: { type: 'spring', stiffness: 260, damping: 26, mass: 1 },
+          top: {
+            type: 'spring',
+            stiffness: 200,
+            damping: 28,
+          },
+          borderRadius: {
+            type: 'spring',
+            stiffness: 200,
+            damping: 28,
+          },
+          width: {
+            type: 'spring',
+            stiffness: 200,
+            damping: 28,
+          },
           default: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
         }}
       >

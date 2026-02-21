@@ -17,11 +17,9 @@ function PaymentPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Simulate booking process
     setTimeout(() => {
       setIsSubmitting(false);
-      alert('Booking Complete!');
-      navigate('/');
+      navigate('/login');
     }, 1500);
   };
 
