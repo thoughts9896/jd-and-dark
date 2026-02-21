@@ -53,7 +53,7 @@
   color: #000000;
   font-size: 20px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
   z-index: 10;
   opacity: 0.7;
 }

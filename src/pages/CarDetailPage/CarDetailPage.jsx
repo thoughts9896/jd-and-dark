@@ -105,6 +105,7 @@ function CarDetailPage() {
                 }
               }}
               className="hero-image"
+              fetchpriority="high"
               style={{ touchAction: 'none' }}
             />
           </AnimatePresence>

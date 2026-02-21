@@ -50,10 +50,41 @@ function CarCard({ car, scatter }) {
             onClick={handleClick}
             data-cursor="click"
         >
-            <div
-                className="car-img-bg"
-                style={{ backgroundImage: `url(${car.image})` }}
-            />
+            <div className="car-img-bg">
+                {/* Grayscale base layer */}
+                <img
+                    src={car.image}
+                    alt={car.name || 'Car'}
+                    className="car-img-bg-photo car-img-bg-gray"
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                        objectFit: 'cover',
+                        width: '100%',
+                        height: '100%',
+                        position: 'absolute',
+                        inset: 0,
+                        display: 'block',
+                    }}
+                />
+                {/* Full-color overlay — fades in on hover (opacity only, no repaint) */}
+                <img
+                    src={car.image}
+                    alt=""
+                    aria-hidden="true"
+                    className="car-img-bg-photo car-img-bg-color"
+                    loading="lazy"
+                    decoding="async"
+                    style={{
+                        objectFit: 'cover',
+                        width: '100%',
+                        height: '100%',
+                        position: 'absolute',
+                        inset: 0,
+                        display: 'block',
+                    }}
+                />
+            </div>
             <div className="car-img-overlay">
                 <span className="car-img-view-text">View Project</span>
             </div>

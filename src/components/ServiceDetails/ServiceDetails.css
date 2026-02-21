@@ -65,7 +65,7 @@
   position: relative;
   overflow: hidden;
   z-index: 1;
-  transition: all 0.5s;
+  transition: color 0.5s;
 }
 
 .service-details button.next-btn::before {
@@ -78,7 +78,7 @@
   background: rgb(47, 46, 46);
   opacity: 0;
   z-index: -1;
-  transition: all 0.5s;
+  transition: right 0.5s, left 0.5s, opacity 0.5s;
 }
 
 .service-details button.next-btn:hover {

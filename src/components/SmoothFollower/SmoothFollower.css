@@ -16,48 +16,41 @@
   pointer-events: none;
 }
 
-/* Visual layer: transitions only for size/scale on hover */
+/* Visual layer: size changes via transform: scale() — compositor only */
 .cursor-bubble {
   position: absolute;
+  /* Fixed intrinsic size — hover scale is handled by transform */
   width: 14px;
   height: 14px;
   border-radius: 50%;
   background-color: rgb(212, 175, 55);
-  /* Solid Gold/Yellow */
   transform: translate(-50%, -50%) scale(1);
   display: flex;
   align-items: center;
   justify-content: center;
   transition:
-    width 0.4s cubic-bezier(0.23, 1, 0.32, 1),
-    height 0.4s cubic-bezier(0.23, 1, 0.32, 1),
     transform 0.4s cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 0.4s ease;
+    background-color 0.4s ease,
+    box-shadow 0.4s ease;
   box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
   z-index: 9999;
-  will-change: transform, width, height;
+  will-change: transform;
 }
 
+/* scale(2.3) ≈ 14 → 32px; scale(0.43) ≈ 14 → 6px */
 .cursor-bubble.is-hovering {
-  width: 32px;
-  height: 32px;
-  background-color: rgb(212, 175, 55);
-  transform: translate(-50%, -50%) scale(1.1);
+  transform: translate(-50%, -50%) scale(2.3);
   box-shadow: 0 0 25px rgba(212, 175, 55, 0.6);
 }
 
 .cursor-bubble.is-small {
-  width: 6px;
-  height: 6px;
-  background-color: rgb(212, 175, 55);
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, -50%) scale(0.43);
   box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
 }
 
+/* scale(5.7) ≈ 14 → 80px */
 .cursor-bubble.has-text {
-  width: 80px;
-  height: 80px;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, -50%) scale(5.7);
 }
 
 .cursor-text {
@@ -67,7 +60,9 @@
   font-size: 24px;
   opacity: 0;
   transform: scale(0.5);
-  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  /* 'all' replaced with explicit compositor props only */
+  transition: opacity 0.3s cubic-bezier(0.23, 1, 0.32, 1),
+    transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
   pointer-events: none;
   user-select: none;
 }

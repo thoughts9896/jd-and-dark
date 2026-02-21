@@ -50,4 +50,6 @@ img {
     /* Default z-index */
     backface-visibility: hidden;
     transform-style: preserve-3d;
+    /* Force GPU compositing layer — prevents main-thread paint during transitions */
+    transform: translateZ(0);
 }

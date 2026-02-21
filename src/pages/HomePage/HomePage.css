@@ -20,15 +20,15 @@
   width: 100%;
   height: 100vh;
   object-fit: cover;
-  will-change: transform, filter;
+  will-change: transform;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 1);
   pointer-events: none;
-  will-change: filter, transform;
+  will-change: opacity, transform;
 }
 
 .hero-content {
@@ -186,14 +186,29 @@
 .car-img-bg {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
-  filter: grayscale(100%);
-  transition: filter 0.4s ease-out, transform 0.4s ease-out;
+  overflow: hidden;
 }
 
-.car-img:hover .car-img-bg {
-  filter: grayscale(0%);
+/* Grayscale base — scales on hover */
+.car-img-bg-gray {
+  filter: grayscale(100%);
+  transition: transform 0.4s ease-out;
+  z-index: 0;
+}
+
+/* Full-color duplicate — fades in on hover (opacity only, no repaint) */
+.car-img-bg-color {
+  opacity: 0;
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+  z-index: 1;
+}
+
+.car-img:hover .car-img-bg-gray {
+  transform: scale(1.1);
+}
+
+.car-img:hover .car-img-bg-color {
+  opacity: 1;
   transform: scale(1.1);
 }
 
@@ -308,7 +323,7 @@
 .scene {
   width: 100%;
   height: 65vh;
-  background-attachment: fixed;
+  background-attachment: scroll;
   background-size: cover;
   background-position: center;
 }
@@ -399,7 +414,7 @@
   color: #D4AF37;
   text-decoration: none;
   font-weight: 400;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease, text-decoration-color 0.3s ease;
 }
 
 .adress a:hover {
@@ -453,7 +468,7 @@
   border: 1px solid #eee;
   color: #000;
   border-radius: 6px;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
   font-size: 0.9rem;
   font-weight: 300;
 }
@@ -475,7 +490,7 @@
   color: #000;
   border-radius: 6px;
   resize: none;
-  transition: all 0.3s ease;
+  transition: border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
   font-size: 0.9rem;
   font-family: inherit;
   font-weight: 300;
@@ -500,7 +515,7 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transition: all 0.3s;
+  transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
   margin-top: 0.5rem;
   letter-spacing: 1px;
   font-weight: 400;

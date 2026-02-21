@@ -9,7 +9,7 @@ import useScrollReveal from '../../hooks/useScrollReveal';
 import drilImg from '../../assets/images/dril.webp';
 import colorpalImg from '../../assets/images/colorpal.webp';
 import paintImg from '../../assets/images/paint.webp';
-import bcgImg from '../../assets/images/bcg.jpg';
+import bcgImg from '../../assets/images/bcg.webp';
 import sceneImg from '../../assets/images/scene.avif';
 import caravifImg from '../../assets/images/caravif.avif';
 import './HomePage.css';
@@ -38,17 +38,17 @@ function HomePage() {
   const carsCollectionRef = useRef(null);
   const carsInView = useInView(carsCollectionRef, { once: true, amount: 0.1 });
 
-  // Track scroll progress for blur effect
+  // Track scroll progress for overlay fade effect
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
     offset: ["start start", "end start"]
   });
 
-  // Map scroll progress to blur filter
-  const filter = useTransform(
+  // Map scroll progress to overlay opacity (compositor-only, no repaint)
+  const overlayOpacity = useTransform(
     scrollYProgress,
     [0, 1],
-    ["blur(0px)", "blur(15px)"]
+    [0.3, 0.85]
   );
 
   // Map scroll progress to text movement (move up)
@@ -87,7 +87,6 @@ function HomePage() {
             className="hero-canvas"
             ref={canvasRef}
             style={{
-              filter,
               scale: 1.25,
               backgroundImage: !isLoaded ? 'url(/frames/frame_0000_0.00s.webp)' : 'none',
               backgroundSize: 'cover',
@@ -96,7 +95,7 @@ function HomePage() {
           />
           <motion.div
             className="hero-overlay"
-            style={{ filter, scale: 1.25 }}
+            style={{ opacity: overlayOpacity, scale: 1.25 }}
           />
           <div className="hero-content">
             <motion.h4

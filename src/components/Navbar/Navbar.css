@@ -11,8 +11,7 @@
   box-shadow: 0 6px 6px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 0, 0, 0.1);
   transition:
     background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    padding 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ===== MORPHED PILL STATE ===== */
@@ -109,7 +108,8 @@
   align-items: center;
   height: 100%;
   min-height: 64px;
-  transition: min-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* min-height is not transitioned — non-compositor, causes layout recalcs */
+  transition: none;
 }
 
 .nav.nav-morphed .nav-container {
@@ -140,7 +140,8 @@
   color: #D4AF37;
   cursor: pointer;
   letter-spacing: 1px;
-  transition: color 0.3s ease, font-size 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* font-size removed from transition — triggers layout; use opacity/transform instead */
+  transition: color 0.3s ease;
   white-space: nowrap;
 }
 
@@ -156,7 +157,8 @@
   letter-spacing: 1px;
   font-family: 'Playfair Display', serif;
   font-weight: 400;
-  transition: color 0.3s, padding 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  /* padding removed from transition list — it's non-compositor */
+  transition: color 0.3s;
   position: relative;
 }
 

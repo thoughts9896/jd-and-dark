@@ -1,0 +1,164 @@
+/* =========================================================
+   Preloader — full-screen multilingual greeting overlay
+   Greeting cycle is 100% CSS — zero JS setInterval
+   ========================================================= */
+
+.preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #0f0f0f;
+    opacity: 1;
+    transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: all;
+    overflow: hidden;
+}
+
+.preloader--exit {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ── Stacked greeting words container ───────────────────── */
+
+.preloader__words {
+    position: relative;
+    height: clamp(70px, 11vw, 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/*
+  Each span is absolutely stacked on top of each other.
+  CSS animation steps them in/out one at a time.
+  10 words × 450ms = 4500ms total cycle.
+  Each word is visible for ~250ms with 100ms fade each side.
+*/
+
+.preloader__words span {
+    position: absolute;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(56px, 9vw, 100px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #d4af37;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    opacity: 0;
+    will-change: opacity;
+    /*
+    Each span runs the same 4500ms keyframe but with a staggered delay:
+    word N starts at N * 450ms
+  */
+    animation: greet-word 4500ms ease-in-out infinite;
+}
+
+/* Stagger delays — one per language */
+.preloader__words span:nth-child(1) {
+    animation-delay: 0ms;
+}
+
+.preloader__words span:nth-child(2) {
+    animation-delay: 450ms;
+}
+
+.preloader__words span:nth-child(3) {
+    animation-delay: 900ms;
+}
+
+.preloader__words span:nth-child(4) {
+    animation-delay: 1350ms;
+}
+
+.preloader__words span:nth-child(5) {
+    animation-delay: 1800ms;
+}
+
+.preloader__words span:nth-child(6) {
+    animation-delay: 2250ms;
+}
+
+.preloader__words span:nth-child(7) {
+    animation-delay: 2700ms;
+}
+
+.preloader__words span:nth-child(8) {
+    animation-delay: 3150ms;
+}
+
+.preloader__words span:nth-child(9) {
+    animation-delay: 3600ms;
+}
+
+.preloader__words span:nth-child(10) {
+    animation-delay: 4050ms;
+}
+
+/*
+  Each word occupies 1/10 of the 4500ms cycle = 450ms slot.
+  Fade in over 22% of its slot, hold for 56%, fade out over 22%.
+  Expressed as % of total 4500ms:
+    slot = 10% of total
+    1 word visible from 0% → 10%
+*/
+@keyframes greet-word {
+    0% {
+        opacity: 0;
+    }
+
+    2.22% {
+        opacity: 1;
+    }
+
+    /* fade in  (100ms) */
+    7.78% {
+        opacity: 1;
+    }
+
+    /* hold     (250ms) */
+    10% {
+        opacity: 0;
+    }
+
+    /* fade out (100ms) */
+    100% {
+        opacity: 0;
+    }
+
+    /* hidden for remainder of cycle */
+}
+
+/* ── Decorative pulsing line ─────────────────────────────── */
+
+.preloader__line {
+    margin-top: 2rem;
+    width: clamp(80px, 18vw, 180px);
+    height: 1.5px;
+    background: linear-gradient(90deg,
+            rgba(212, 175, 55, 0.05),
+            rgba(212, 175, 55, 0.85),
+            rgba(212, 175, 55, 0.05));
+    border-radius: 1px;
+    animation: preloader-pulse 1.6s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+@keyframes preloader-pulse {
+
+    0%,
+    100% {
+        opacity: 0.5;
+        transform: scaleX(0.6);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
