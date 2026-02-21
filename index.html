@@ -1,49 +1,76 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="google-site-verification"
+      content="u6jx7P0h8lca6Rh0MHyZ4HDmVcn2umr2znurDi0Ogrc"
+    />
+    <meta
+      name="description"
+      content="JD and Dark - Premium vintage car garage specializing in repairs, upholstery, and paintwork for classic automobiles."
+    />
+    <meta
+      name="keywords"
+      content="JD and Dark, vintage cars, classic car repair, car restoration, upholstery, paintwork"
+    />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="JD and Dark | Vintage Car Garage" />
+    <meta
+      property="og:description"
+      content="JD and Dark - Premium vintage car garage specializing in repairs, upholstery, and paintwork."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://jd-and-dark.vercel.app/og-image.jpg"
+    />
+    <meta property="og:url" content="https://jd-and-dark.vercel.app" />
+    <meta property="og:site_name" content="JD and Dark" />
+    <link rel="canonical" href="https://jd-and-dark.vercel.app/" />
+    <title>JD and Dark | Vintage Car Garage</title>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="google-site-verification" content="u6jx7P0h8lca6Rh0MHyZ4HDmVcn2umr2znurDi0Ogrc" />
-  <meta name="description"
-    content="Premium vintage car garage specializing in repairs, upholstery, and paintwork for classic automobiles in San Francisco." />
-  <meta name="keywords"
-    content="vintage cars, classic car repair, car restoration, upholstery, paintwork, San Francisco" />
-  <meta name="robots" content="index, follow" />
-  <meta property="og:title" content="Vintage Car Garage — Classic Car Specialists" />
-  <meta property="og:description"
-    content="Premium vintage car garage specializing in repairs, upholstery, and paintwork for classic automobiles." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://vintage-car-react.vercel.app/og-image.jpg" />
-  <meta property="og:url" content="https://jd-and-dark.vercel.app" />
-  <link rel="canonical" href="https://vintage-car-react.vercel.app/" />
-  <title>Vintage Car</title>
+    <!-- Preload the hero first frame for faster LCP -->
+    <link
+      rel="preload"
+      as="image"
+      href="/frames/frame_0000_0.00s.webp"
+      type="image/webp"
+      fetchpriority="high"
+    />
 
+    <!-- Google Fonts: only the weights actually used in the UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
 
-  <!-- Preload the hero first frame for faster LCP -->
-  <link rel="preload" as="image" href="/frames/frame_0000_0.00s.webp" type="image/webp" fetchpriority="high" />
-
-  <!-- Google Fonts: only the weights actually used in the UI -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap"
-    rel="stylesheet" />
-</head>
-
-<body>
-
-  <!-- SVG Filter for Liquid Glass Effect -->
-  <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
-    <defs>
-      <filter id="glass-distortion">
-        <feTurbulence type="fractalNoise" baseFrequency="0.01 0.003" numOctaves="3" result="turbulence" />
-        <feDisplacementMap in="SourceGraphic" in2="turbulence" scale="8" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-    </defs>
-  </svg>
-  <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
-</body>
-
+  <body>
+    <!-- SVG Filter for Liquid Glass Effect -->
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <filter id="glass-distortion">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.01 0.003"
+            numOctaves="3"
+            result="turbulence"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="turbulence"
+            scale="8"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
