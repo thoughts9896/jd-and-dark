@@ -1,9 +1,18 @@
 import { useMemo } from 'react';
 
+// Computed once at module load — stable for the lifetime of the page.
+// matchMedia results don't change mid-session (prefers-reduced-motion requires
+// a user OS action; viewport width is snapped at mount time for animation purposes).
+const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isNarrowViewport =
+    typeof window !== 'undefined' && window.innerWidth <= 1240;
+
 /**
  * Custom hook for scroll-based reveal animations
  * Provides consistent animation presets with accessibility support
- * 
+ *
  * @param {string} variant - Animation type: 'fadeUp', 'fadeDown', 'fadeLeft', 'fadeRight', 'scale'
  * @param {number} delay - Delay in seconds before animation starts (default: 0)
  * @param {number} duration - Animation duration in seconds (default: 0.6)
@@ -11,9 +20,6 @@ import { useMemo } from 'react';
  */
 export default function useScrollReveal(variant = 'fadeUp', delay = 0, duration = 0.6) {
     const animations = useMemo(() => {
-        // Check for reduced motion preference
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const isNarrowViewport = typeof window !== 'undefined' && window.innerWidth <= 1240;
 
         // Base animation config
         const baseConfig = {

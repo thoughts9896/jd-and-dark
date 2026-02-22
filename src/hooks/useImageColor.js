@@ -120,7 +120,20 @@ function useImageColor(imageSrc) {
             img.src = imageSrc;
         };
 
-        extractColor();
+        // Defer until the browser is idle so the pixel-extraction loop
+        // doesn't compete with the page-entrance animation on the main thread.
+        let idleId = 0;
+        let timerId = 0;
+        if ('requestIdleCallback' in window) {
+            idleId = window.requestIdleCallback(extractColor, { timeout: 500 });
+        } else {
+            timerId = window.setTimeout(extractColor, 0);
+        }
+
+        return () => {
+            if (idleId) window.cancelIdleCallback(idleId);
+            if (timerId) window.clearTimeout(timerId);
+        };
     }, [imageSrc]);
 
     return color;

@@ -50,16 +50,19 @@ const PageTransition = ({ children, skipInitial = false }) => {
             animate={isHome ? extraSmoothVariants.animate : cubeVariants.animate}
             exit={cubeVariants.exit}
             transition={{
-                duration: isHome ? 0.4 : 0.45, // Much faster to avoid blank space
-                ease: [0.23, 1, 0.32, 1] // Snappy ease out
+                duration: 0.2,
+                ease: [0.23, 1, 0.32, 1]
             }}
             className="page-transition-wrapper"
             style={{
-                perspective: '1200px',
+                // perspective only needed for 3D rotateY on non-home cube transition
+                perspective: isHome ? undefined : '1200px',
                 width: '100%',
                 height: '100%',
                 position: 'relative',
-                willChange: 'filter, transform, opacity'
+                // No willChange here — Framer Motion manages it internally during animation.
+                // A permanent will-change:filter on the page wrapper promotes the entire
+                // page to a GPU layer and conflicts with the canvas's own compositing.
             }}
         >
             {children}

@@ -355,12 +355,12 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    min-height: 60px;
+    min-height: 52px;
     padding: 0 1.5rem;
   }
 
   .nav-container {
-    min-height: 60px;
+    min-height: 52px;
   }
 
   .nav-brand {
@@ -415,12 +415,12 @@
 /* ===== SMALL TABLET (≤768px) ===== */
 @media (max-width: 768px) {
   .nav {
-    min-height: 60px;
+    min-height: 52px;
     padding: 0 1.25rem;
   }
 
   .nav-container {
-    min-height: 60px;
+    min-height: 52px;
   }
 
   .nav.nav-morphed {

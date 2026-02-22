@@ -68,12 +68,20 @@ export default function SmoothFollower() {
 
         let interactiveElements = setupListeners();
 
+        // Debounce the rebind: Framer Motion sets inline styles on many elements
+        // simultaneously during transitions, firing this observer dozens of times
+        // per frame. Waiting 150ms after the last mutation means querySelectorAll
+        // runs once per transition instead of once per animated element.
+        let debounceTimer = 0;
         const observer = new MutationObserver(() => {
-            interactiveElements.forEach((el) => {
-                el.removeEventListener('mouseenter', handleMouseEnter);
-                el.removeEventListener('mouseleave', handleMouseLeave);
-            });
-            interactiveElements = setupListeners();
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                interactiveElements.forEach((el) => {
+                    el.removeEventListener('mouseenter', handleMouseEnter);
+                    el.removeEventListener('mouseleave', handleMouseLeave);
+                });
+                interactiveElements = setupListeners();
+            }, 150);
         });
 
         observer.observe(document.body, { childList: true, subtree: true });
@@ -103,6 +111,7 @@ export default function SmoothFollower() {
 
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
+            clearTimeout(debounceTimer);
             interactiveElements.forEach((el) => {
                 el.removeEventListener('mouseenter', handleMouseEnter);
                 el.removeEventListener('mouseleave', handleMouseLeave);

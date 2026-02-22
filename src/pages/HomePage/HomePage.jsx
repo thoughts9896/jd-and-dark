@@ -14,6 +14,8 @@ import sceneImg from '../../assets/images/scene.avif';
 import caravifImg from '../../assets/images/caravif.avif';
 import './HomePage.css';
 
+const isMobile = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+
 const scatterPositions = [
   { x: -100, y: -100, rotate: -15 },
   { x: 0, y: -150, rotate: 10 },
@@ -34,7 +36,7 @@ const galleryContainerVariants = {
 
 function HomePage() {
   const location = useLocation();
-  const { wrapperRef, stickyRef, canvasRef, isLoaded } = useScrollFrames();
+  const { wrapperRef, stickyRef, canvasRef } = useScrollFrames();
   const carsCollectionRef = useRef(null);
   const carsInView = useInView(carsCollectionRef, { once: true, amount: 0.1 });
 
@@ -44,14 +46,20 @@ function HomePage() {
     offset: ["start start", "end start"]
   });
 
-  // Map scroll progress to overlay opacity (compositor-only, no repaint)
-  const overlayOpacity = useTransform(
+  // Overlay darkening: animate rgba alpha instead of element opacity.
+  // This keeps the overlay semi-transparent so backdrop-filter can show through.
+  const overlayBackground = useTransform(
     scrollYProgress,
     [0, 1],
-    [0.3, 0.85]
+    ['rgba(0,0,0,0.3)', 'rgba(0,0,0,0.85)']
   );
 
-  // Blur the canvas as user scrolls — text layer sits above and stays sharp
+  // Blur — applied via backdrop-filter on the overlay, NOT filter on the canvas.
+  // Putting filter:blur() directly on a canvas that is also actively drawing new
+  // frames (ctx.drawImage) creates a 1-frame compositing desync (filter clears
+  // before the GPU re-applies it to the new texture) which appears as center flicker.
+  // backdrop-filter reads the already-composited canvas layer from GPU memory,
+  // so pixel uploads and blur are never in a race.
   const canvasBlur = useTransform(
     scrollYProgress,
     [0, 0.15, 0.7, 1],
@@ -59,11 +67,13 @@ function HomePage() {
   );
 
   // Map scroll progress to text movement (move up)
-  const textY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, -200]
-  );
+  const textYDesktop = useTransform(scrollYProgress, [0, 1], [0, -200]);
+  // Mobile: shorter parallax to match the compressed scroll range
+  const textYMobile = useTransform(scrollYProgress, [0, 1], [0, -60]);
+  const textY = isMobile ? textYMobile : textYDesktop;
+
+  // Mobile zoom: canvas scales 1 → 1.5 as user scrolls (text layer is above and unaffected)
+  const mobileCanvasScale = useTransform(scrollYProgress, [0, 1], [1, 1.5]);
 
   useEffect(() => {
     if (location.hash) {
@@ -94,16 +104,17 @@ function HomePage() {
             className="hero-canvas"
             ref={canvasRef}
             style={{
-              scale: 1.25,
-              filter: canvasBlur,
-              backgroundImage: !isLoaded ? 'url(/frames/frame_0000_0.00s.webp)' : 'none',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
+              scale: isMobile ? mobileCanvasScale : 1.25,
             }}
           />
           <motion.div
             className="hero-overlay"
-            style={{ opacity: overlayOpacity, scale: 1.25 }}
+            style={{
+              background: overlayBackground,
+              backdropFilter: canvasBlur,
+              WebkitBackdropFilter: canvasBlur,
+              scale: isMobile ? 1 : 1.25,
+            }}
           />
           <div className="hero-content">
             <motion.h4

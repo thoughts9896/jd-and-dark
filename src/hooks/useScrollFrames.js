@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 
 const FRAME_COUNT = 240;
 const FRAME_LOAD_CONCURRENCY = 4;
+// On touch/mobile: only load and display the first 80 frames
+const MOBILE_FRAME_LIMIT = 80;
+const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
 
 // ─── Module-level singletons ──────────────────────────────────────────────────
 // Survive React unmount/remount and route changes.
@@ -70,7 +73,8 @@ export default function useScrollFrames() {
       if (globalBackgroundPreloadStarted) return;
       globalBackgroundPreloadStarted = true;
 
-      const queue = Array.from({ length: FRAME_COUNT - 1 }, (_, i) => i + 1);
+      const frameLimit = IS_TOUCH ? MOBILE_FRAME_LIMIT : FRAME_COUNT;
+      const queue = Array.from({ length: frameLimit - 1 }, (_, i) => i + 1);
       let inFlight = 0;
 
       const pump = () => {
@@ -182,6 +186,11 @@ export default function useScrollFrames() {
     const VELOCITY_RESUME = 0.6;
     let frozen = false;
 
+    // IS_TOUCH is captured at module level (one matchMedia call, never re-queried).
+    // Mobile uses first 80 frames; desktop uses all 240.
+    const startFrame = 0;
+    const endFrame = IS_TOUCH ? MOBILE_FRAME_LIMIT - 1 : FRAME_COUNT - 1;
+
     const updateFromScroll = () => {
       const now = performance.now();
       const dt = now - lastTime;
@@ -207,7 +216,10 @@ export default function useScrollFrames() {
       if (!wrapper) return;
 
       const rect = wrapper.getBoundingClientRect();
-      const wrapperHeight = wrapper.offsetHeight;
+      // rect.height === offsetHeight for a non-transformed element — reuse the
+      // value we already read via getBoundingClientRect to avoid a second
+      // forced layout from offsetHeight.
+      const wrapperHeight = rect.height;
       const viewportHeight = window.innerHeight;
       if (wrapperHeight <= viewportHeight) return;
       if (rect.bottom < -200 || rect.top > viewportHeight + 200) return;
@@ -216,10 +228,11 @@ export default function useScrollFrames() {
         1,
         Math.max(0, -(rect.top - 60) / (wrapperHeight - viewportHeight))
       );
+      const effectiveFrameCount = endFrame - startFrame;
 
       const frameIndex = Math.min(
-        FRAME_COUNT - 1,
-        Math.floor(scrollProgress * (FRAME_COUNT - 1))
+        endFrame,
+        startFrame + Math.floor(scrollProgress * effectiveFrameCount)
       );
 
       const nextImage = globalFrameCache[frameIndex];
@@ -263,13 +276,15 @@ export default function useScrollFrames() {
       }
     };
 
+    // ResizeObserver fires whenever the sticky element changes size (window
+    // resize, orientation change, browser chrome show/hide). No need for a
+    // separate window 'resize' listener — that would double-fire redrawCurrent,
+    // clearing and redrawing the canvas twice per resize event.
     const observer = new ResizeObserver(redrawCurrent);
     observer.observe(sticky);
-    window.addEventListener('resize', redrawCurrent);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', redrawCurrent);
     };
   }, [drawFrame, syncCanvasSize]);
 
