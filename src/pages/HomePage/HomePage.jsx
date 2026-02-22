@@ -14,7 +14,7 @@ import sceneImg from '../../assets/images/scene.avif';
 import caravifImg from '../../assets/images/caravif.avif';
 import './HomePage.css';
 
-const isMobile = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+
 
 const scatterPositions = [
   { x: -100, y: -100, rotate: -15 },
@@ -55,13 +55,7 @@ function HomePage() {
   // to the GPU in one pass with no inter-RAF race condition.
 
   // Map scroll progress to text movement (move up)
-  const textYDesktop = useTransform(scrollYProgress, [0, 1], [0, -200]);
-  // Mobile: shorter parallax to match the compressed scroll range
-  const textYMobile = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const textY = isMobile ? textYMobile : textYDesktop;
-
-  // Mobile zoom: canvas scales 1 → 1.5 as user scrolls (text layer is above and unaffected)
-  const mobileCanvasScale = useTransform(scrollYProgress, [0, 1], [1, 1.5]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -200]);
 
   useEffect(() => {
     if (location.hash) {
@@ -92,14 +86,14 @@ function HomePage() {
             className="hero-canvas"
             ref={canvasRef}
             style={{
-              scale: isMobile ? mobileCanvasScale : 1.25,
+              scale: 1.25,
             }}
           />
           <motion.div
             className="hero-overlay"
             style={{
               opacity: overlayOpacity,
-              scale: isMobile ? 1 : 1.25,
+              scale: 1.25,
             }}
           />
           <div className="hero-content">

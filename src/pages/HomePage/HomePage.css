@@ -589,7 +589,7 @@
 /* ===== MOBILE ===== */
 @media (max-width: 480px) {
   .hero-scroll-wrapper {
-    height: 300vh;
+    height: 200vh;
   }
 
 
@@ -679,6 +679,7 @@
 
 /* ===== 430PX VIEWPORT FIX ===== */
 @media (max-width: 430px) {
+
   .hero-canvas,
   .hero-overlay {
     width: 100vw;
@@ -693,14 +694,4 @@
 #about-us,
 #contact {
   scroll-margin-top: 100px;
-}
-
-/* ===== TOUCH SCREEN: shorter hero scroll ===== */
-/* (pointer: coarse) = touch screens                                        */
-/* (hover: none)     = no hover capability = not a mouse/trackpad device   */
-/* Combined: matches phones & tablets but NOT desktop trackpads             */
-@media (pointer: coarse) and (hover: none) {
-  .hero-scroll-wrapper {
-    height: 120vh !important;
-  }
 }
