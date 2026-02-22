@@ -101,7 +101,7 @@ function HomePage() {
               className="headi"
               style={{ y: textY }}
             >
-              VINTAGE CAR SPECIALIST
+              VINTAGE CAR <span>SPECIALIST</span>
             </motion.h4>
             <span className="social-icons">
               <a href="https://www.instagram.com/testaccount_1290" target="_blank" rel="noopener noreferrer" aria-label="Instagram">

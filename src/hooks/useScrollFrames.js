@@ -23,9 +23,9 @@ let globalBackgroundPreloadStarted = false;
 // synchronous JS task — no separate Framer Motion RAF can interleave.
 function computeBlurPx(t) {
   if (t <= 0 || t < 0.015) return 0;           // frames 0–3: no blur
-  if (t < 0.15) return (t / 0.15) * 2;
-  if (t < 0.7) return 2 + ((t - 0.15) / 0.55) * 4;
-  return 6 + ((t - 0.7) / 0.3) * 2;
+  if (t < 0.15) return (t / 0.15) * 1;         // Reduced from 2
+  if (t < 0.7) return 1 + ((t - 0.15) / 0.55) * 2; // Reduced from 6
+  return 3 + ((t - 0.7) / 0.3) * 1;           // Reduced max from 8 to 4
 }
 
 function getFrameSrc(index) {
@@ -85,7 +85,7 @@ export default function useScrollFrames() {
       if (globalBackgroundPreloadStarted) return;
       globalBackgroundPreloadStarted = true;
 
-      const frameLimit = FRAME_COUNT;
+      const frameLimit = IS_TOUCH ? MOBILE_FRAME_LIMIT : FRAME_COUNT;
       const queue = Array.from({ length: frameLimit - 1 }, (_, i) => i + 1);
       let inFlight = 0;
 
@@ -201,7 +201,7 @@ export default function useScrollFrames() {
     // IS_TOUCH is captured at module level (one matchMedia call, never re-queried).
     // Mobile uses first 80 frames; desktop uses all 240.
     const startFrame = 0;
-    const endFrame = FRAME_COUNT - 1;
+    const endFrame = IS_TOUCH ? MOBILE_FRAME_LIMIT - 1 : FRAME_COUNT - 1;
 
     const updateFromScroll = () => {
       const now = performance.now();
