@@ -22,7 +22,7 @@ let globalBackgroundPreloadStarted = false;
 // the blur value and ctx.drawImage are committed to the browser in one
 // synchronous JS task — no separate Framer Motion RAF can interleave.
 function computeBlurPx(t) {
-  if (t <= 0) return 0;
+  if (t <= 0 || t < 0.015) return 0;           // frames 0–3: no blur
   if (t < 0.15) return (t / 0.15) * 2;
   if (t < 0.7) return 2 + ((t - 0.15) / 0.55) * 4;
   return 6 + ((t - 0.7) / 0.3) * 2;
