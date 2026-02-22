@@ -77,6 +77,11 @@ function Navbar() {
   // 2. rootMargin shrinks the detection zone to the top 25% of the viewport
   //    (where the navbar actually lives) instead of the full screen.
   // 3. Fine-grained thresholds so intersectionRatio updates continuously.
+  // 4. MutationObserver fallback handles the AnimatePresence mode="wait" timing
+  //    gap: when location.pathname changes, the new page may not be mounted yet
+  //    (AnimatePresence holds the old page for exit animation first). If sections
+  //    aren't in the DOM yet, a MutationObserver waits for them to appear, then
+  //    starts the IO. Without this, the IO effect returns early and never retries.
   useEffect(() => {
     const isHome = location.pathname === '/';
 
@@ -90,53 +95,80 @@ function Navbar() {
       return;
     }
 
-    const sections = document.querySelectorAll('[data-content-brightness]');
-    if (!sections.length) return;
+    let io = null;
+    let mo = null;
 
-    // Persistent map: el → { ratio, theme }
-    // Survives between IO callbacks so we always see the full intersection state.
-    const visible = new Map();
+    const startIO = (sections) => {
+      // Persistent map: el → { ratio, theme }
+      // Survives between IO callbacks so we always see the full intersection state.
+      const visible = new Map();
 
-    const pickTheme = () => {
-      if (!visible.size) return;
-      // The section with the highest intersectionRatio in the navbar zone
-      // is what the navbar is sitting on top of.
-      let best = null, bestRatio = -1;
-      for (const [el, data] of visible) {
-        if (data.ratio > bestRatio) {
-          bestRatio = data.ratio;
-          best = el;
+      const pickTheme = () => {
+        if (!visible.size) return;
+        // The section with the highest intersectionRatio in the navbar zone
+        // is what the navbar is sitting on top of.
+        let best = null, bestRatio = -1;
+        for (const [el, data] of visible) {
+          if (data.ratio > bestRatio) {
+            bestRatio = data.ratio;
+            best = el;
+          }
         }
-      }
-      if (best) setTextTheme(visible.get(best).theme);
+        if (best) setTextTheme(visible.get(best).theme);
+      };
+
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const brightness = entry.target.getAttribute('data-content-brightness');
+              visible.set(entry.target, {
+                ratio: entry.intersectionRatio,
+                theme: brightness === 'light' ? 'dark' : 'light',
+              });
+            } else {
+              visible.delete(entry.target);
+            }
+          });
+          pickTheme();
+        },
+        {
+          // Narrow the detection zone to the top 25% of the viewport —
+          // that's where the fixed navbar sits, so that's all we need to watch.
+          rootMargin: '0px 0px -75% 0px',
+          // Fine-grained thresholds: ratio updates every 5% intersection change.
+          threshold: Array.from({ length: 21 }, (_, i) => i / 20),
+        }
+      );
+
+      sections.forEach(sec => io.observe(sec));
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const brightness = entry.target.getAttribute('data-content-brightness');
-            visible.set(entry.target, {
-              ratio: entry.intersectionRatio,
-              theme: brightness === 'light' ? 'dark' : 'light',
-            });
-          } else {
-            visible.delete(entry.target);
-          }
-        });
-        pickTheme();
-      },
-      {
-        // Narrow the detection zone to the top 25% of the viewport —
-        // that's where the fixed navbar sits, so that's all we need to watch.
-        rootMargin: '0px 0px -75% 0px',
-        // Fine-grained thresholds: ratio updates every 5% intersection change.
-        threshold: Array.from({ length: 21 }, (_, i) => i / 20),
-      }
-    );
+    const trySetup = () => {
+      const sections = document.querySelectorAll('[data-content-brightness]');
+      if (!sections.length) return false;
+      startIO(sections);
+      return true;
+    };
 
-    sections.forEach(sec => observer.observe(sec));
-    return () => observer.disconnect();
+    // Fast path: sections already in DOM (e.g. navigating back to '/' after
+    // the exit animation has already completed, or on initial load).
+    if (!trySetup()) {
+      // Slow path: AnimatePresence mode="wait" is still playing the old page's
+      // exit animation — HomePage hasn't mounted yet. Watch for it to appear.
+      mo = new MutationObserver(() => {
+        if (trySetup()) {
+          mo.disconnect();
+          mo = null;
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+
+    return () => {
+      io?.disconnect();
+      mo?.disconnect();
+    };
   }, [location.pathname]);
 
   useEffect(() => {
@@ -146,10 +178,27 @@ function Navbar() {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
-        const scrollY = window.scrollY;
         const isHome = location.pathname === '/';
 
-        // 1. Handle Shape & Glass States (cached hero height — no DOM read)
+        // scrollY via getBoundingClientRect — works with both native scroll and
+        // Lenis (which may use CSS transforms instead of window.scrollTo, making
+        // window.scrollY unreliable). getBoundingClientRect always returns the
+        // visual position after any transforms, so the pill threshold is reliable.
+        let scrollY;
+        if (isHome) {
+          const heroEl = document.getElementById('home');
+          if (!heroEl) return;
+          // Lazy-populate height cache in case cacheHeroHeight ran before #home
+          // was in the DOM (timing window on first load).
+          if (!heroHeightRef.current) {
+            heroHeightRef.current = heroEl.offsetHeight;
+          }
+          scrollY = Math.max(0, -heroEl.getBoundingClientRect().top);
+        } else {
+          scrollY = window.scrollY;
+        }
+
+        // 1. Handle Shape & Glass States
         if (isHome) {
           const h = heroHeightRef.current;
           if (h) {
@@ -159,9 +208,8 @@ function Navbar() {
               ? scrollY > PILL_EXIT
               : scrollY > PILL_ENTER;
             isPillRef.current = isPill;
-            const hasReachedNext = scrollY > h - 100;
             setIsHero(!isPill);
-            setIsGlass(hasReachedNext);
+            setIsGlass(scrollY > h - 100);
           }
         } else {
           const PILL_ENTER = 30;

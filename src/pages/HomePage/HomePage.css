@@ -21,16 +21,15 @@
   height: 100vh;
   object-fit: cover;
   background: #000;
-  will-change: transform;
+  will-change: transform, filter;
 }
 
 .hero-overlay {
   position: absolute;
   inset: 0;
-  /* background is driven entirely by JS (overlayBackground motion value) */
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 1);
   pointer-events: none;
-  will-change: backdrop-filter, transform;
+  will-change: opacity, transform;
 }
 
 .hero-content {

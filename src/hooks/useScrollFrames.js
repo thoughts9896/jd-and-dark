@@ -16,6 +16,18 @@ let firstFramePromise = null;
 let globalBackgroundPreloadStarted = false;
 // ─────────────────────────────────────────────────────────────────────────────
 
+// Blur ramp — same keypoints as the old canvasBlur useTransform.
+// Lives at module level (zero allocation per scroll tick).
+// Applied directly to canvas.style.filter inside the scroll RAF so that
+// the blur value and ctx.drawImage are committed to the browser in one
+// synchronous JS task — no separate Framer Motion RAF can interleave.
+function computeBlurPx(t) {
+  if (t <= 0) return 0;
+  if (t < 0.15) return (t / 0.15) * 10;
+  if (t < 0.7) return 10 + ((t - 0.15) / 0.55) * 18;
+  return 28 + ((t - 0.7) / 0.3) * 4;
+}
+
 function getFrameSrc(index) {
   const num = String(index).padStart(4, '0');
   const time = (index / 30).toFixed(2);
@@ -213,7 +225,8 @@ export default function useScrollFrames() {
       }
 
       const wrapper = wrapperRef.current;
-      if (!wrapper) return;
+      const canvas = canvasRef.current;
+      if (!wrapper || !canvas) return;
 
       const rect = wrapper.getBoundingClientRect();
       // rect.height === offsetHeight for a non-transformed element — reuse the
@@ -234,6 +247,11 @@ export default function useScrollFrames() {
         endFrame,
         startFrame + Math.floor(scrollProgress * effectiveFrameCount)
       );
+
+      // Blur + frame draw happen in the same synchronous JS call so the browser
+      // commits both to the GPU in one pass — no separate RAF can interleave
+      // a stale filter value with fresh pixels (the old flicker source).
+      canvas.style.filter = `blur(${computeBlurPx(scrollProgress).toFixed(1)}px)`;
 
       const nextImage = globalFrameCache[frameIndex];
       if (!nextImage) return;

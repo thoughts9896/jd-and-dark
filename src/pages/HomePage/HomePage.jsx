@@ -46,25 +46,13 @@ function HomePage() {
     offset: ["start start", "end start"]
   });
 
-  // Overlay darkening: animate rgba alpha instead of element opacity.
-  // This keeps the overlay semi-transparent so backdrop-filter can show through.
-  const overlayBackground = useTransform(
-    scrollYProgress,
-    [0, 1],
-    ['rgba(0,0,0,0.3)', 'rgba(0,0,0,0.85)']
-  );
+  // Overlay darkening — compositor-only opacity, no repaint.
+  const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.3, 0.85]);
 
-  // Blur — applied via backdrop-filter on the overlay, NOT filter on the canvas.
-  // Putting filter:blur() directly on a canvas that is also actively drawing new
-  // frames (ctx.drawImage) creates a 1-frame compositing desync (filter clears
-  // before the GPU re-applies it to the new texture) which appears as center flicker.
-  // backdrop-filter reads the already-composited canvas layer from GPU memory,
-  // so pixel uploads and blur are never in a race.
-  const canvasBlur = useTransform(
-    scrollYProgress,
-    [0, 0.15, 0.7, 1],
-    ['blur(0px)', 'blur(10px)', 'blur(28px)', 'blur(32px)']
-  );
+  // Blur is NOT a Framer Motion motion value here.
+  // It is applied directly inside useScrollFrames' scroll RAF (canvas.style.filter)
+  // in the same synchronous call as ctx.drawImage, so the browser commits both
+  // to the GPU in one pass with no inter-RAF race condition.
 
   // Map scroll progress to text movement (move up)
   const textYDesktop = useTransform(scrollYProgress, [0, 1], [0, -200]);
@@ -110,9 +98,7 @@ function HomePage() {
           <motion.div
             className="hero-overlay"
             style={{
-              background: overlayBackground,
-              backdropFilter: canvasBlur,
-              WebkitBackdropFilter: canvasBlur,
+              opacity: overlayOpacity,
               scale: isMobile ? 1 : 1.25,
             }}
           />
