@@ -1,5 +1,5 @@
 .hero-scroll-wrapper {
-  height: 200vh;
+  height: 300vh;
   position: relative;
   width: 100%;
   max-width: 100%;
@@ -589,7 +589,7 @@
 /* ===== MOBILE ===== */
 @media (max-width: 480px) {
   .hero-scroll-wrapper {
-    height: 140vh;
+    height: 240vh;
   }
 
 

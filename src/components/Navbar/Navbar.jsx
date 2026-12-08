@@ -231,8 +231,18 @@ function Navbar() {
               progress = Math.min(1, Math.max(0, (scrollY - (h - 100)) / 300));
             }
           }
-          navRef.current.style.setProperty('--glass-blur', `${(14 + progress * 6).toFixed(1)}px`);
-          navRef.current.style.setProperty('--glass-shift', `${(progress * 2).toFixed(2)}px`);
+          // Whole-pixel steps: changing a backdrop-filter forces the browser to
+          // re-blur everything behind the bar, so only touch it when it really changes.
+          const blur = Math.round(14 + progress * 6);
+          const shift = Math.round(progress * 4) / 2;
+          if (navRef.current.__blur !== blur) {
+            navRef.current.style.setProperty('--glass-blur', `${blur}px`);
+            navRef.current.__blur = blur;
+          }
+          if (navRef.current.__shift !== shift) {
+            navRef.current.style.setProperty('--glass-shift', `${shift}px`);
+            navRef.current.__shift = shift;
+          }
         }
         // Text theme is now handled by IntersectionObserver — not here
       });

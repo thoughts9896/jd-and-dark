@@ -1,310 +1,180 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 
-const FRAME_COUNT = 240;
-const FRAME_LOAD_CONCURRENCY = 4;
-// On touch/mobile: only load and display the first 80 frames
-const MOBILE_FRAME_LIMIT = 80;
-const IS_TOUCH = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse) and (hover: none)').matches;
+// Hero scroll video: 190 frames cut from an 8-second clip (24 fps).
+// Two sets of the same frames: hd (1600 px wide) for large screens, sd (960 px) for phones.
+// Every device gets the WHOLE animation; only the resolution changes.
+const FRAME_COUNT = 190;
+const LOAD_CONCURRENCY = 6;
 
-// ─── Module-level singletons ──────────────────────────────────────────────────
-// Survive React unmount/remount and route changes.
-// globalFrameCache: decoded ImageBitmaps, null until loaded.
-// firstFramePromise: shared Promise so StrictMode's double-invoke shares one fetch.
-// globalBackgroundPreloadStarted: guard so background queue only starts once.
-const globalFrameCache = new Array(FRAME_COUNT).fill(null);
-let firstFramePromise = null;
-let globalBackgroundPreloadStarted = false;
-// ─────────────────────────────────────────────────────────────────────────────
+// Same rule as the two <link rel="preload"> tags in index.html (max-width: 900px).
+const pickSet = () => (typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches ? 'sd' : 'hd');
+const FRAME_SET = pickSet();
+const frameSrc = (i) => `/frames/${FRAME_SET}/f${String(i + 1).padStart(3, '0')}.webp`;
 
-// Blur ramp — same keypoints as the old canvasBlur useTransform.
-// Lives at module level (zero allocation per scroll tick).
-// Applied directly to canvas.style.filter inside the scroll RAF so that
-// the blur value and ctx.drawImage are committed to the browser in one
-// synchronous JS task — no separate Framer Motion RAF can interleave.
-function computeBlurPx(t) {
-  if (t <= 0 || t < 0.015) return 0;           // frames 0–3: no blur
-  if (t < 0.15) return (t / 0.15) * 1;         // Reduced from 2
-  if (t < 0.7) return 1 + ((t - 0.15) / 0.55) * 2; // Reduced from 6
-  return 3 + ((t - 0.7) / 0.3) * 1;           // Reduced max from 8 to 4
+// Load order: first frame, then a coarse pass over the whole clip, then finer passes.
+// After a few dozen downloads every part of the scroll has a nearby frame to show,
+// so scrolling early never stalls on a missing frame.
+function loadOrder() {
+  const seen = new Set([0]);
+  const order = [];
+  for (const step of [16, 8, 4, 2, 1]) {
+    for (let i = 0; i < FRAME_COUNT; i += step) {
+      if (!seen.has(i)) { seen.add(i); order.push(i); }
+    }
+  }
+  if (!seen.has(FRAME_COUNT - 1)) order.splice(0, 0, FRAME_COUNT - 1);
+  return order;
 }
 
-function getFrameSrc(index) {
-  const num = String(index).padStart(4, '0');
-  const time = (index / 30).toFixed(2);
-  return `/frames/frame_${num}_${time}s.webp`;
+// Module-level cache: survives route changes and StrictMode double mounts.
+const cache = new Array(FRAME_COUNT).fill(null);
+let firstFramePromise = null;
+let backgroundStarted = false;
+
+// The restoration IS the story, so the car stays sharp while it happens. Blur only
+// starts in the last stretch, as the hero hands over to the page below. Stepped to
+// 0.5 px so the full-screen canvas is re-filtered a few times, not on every frame.
+function blurFor(t) {
+  if (t < 0.85) return 0;
+  return Math.round(((t - 0.85) / 0.15) * 3 * 2) / 2;
+}
+
+// Nearest frame that has loaded, searching outward from the wanted one.
+function nearestLoaded(i) {
+  if (cache[i]) return i;
+  for (let d = 1; d < FRAME_COUNT; d++) {
+    if (i - d >= 0 && cache[i - d]) return i - d;
+    if (i + d < FRAME_COUNT && cache[i + d]) return i + d;
+  }
+  return -1;
+}
+
+async function loadFrame(i) {
+  const res = await fetch(frameSrc(i), { cache: 'force-cache' });
+  const blob = await res.blob();
+  cache[i] = await createImageBitmap(blob);
 }
 
 export default function useScrollFrames() {
   const wrapperRef = useRef(null);
   const stickyRef = useRef(null);
   const canvasRef = useRef(null);
-  const currentFrameRef = useRef(-1);
-  const rafIdRef = useRef(0);
-  const rafPendingRef = useRef(false);
-  const preloadTimerRef = useRef(0);
-  const idleCallbackRef = useRef(0);
+  const wantedRef = useRef(0);   // frame the scroll position asks for
+  const drawnRef = useRef(-1);   // frame actually on the canvas
+  const blurRef = useRef(-1);
+  const rafRef = useRef(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const syncCanvasSize = useCallback(() => {
     const sticky = stickyRef.current;
     const canvas = canvasRef.current;
     if (!sticky || !canvas) return;
-    canvas.width = sticky.offsetWidth;
-    canvas.height = sticky.offsetHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(sticky.offsetWidth * dpr);
+    canvas.height = Math.round(sticky.offsetHeight * dpr);
+    drawnRef.current = -1;
   }, []);
 
-  const drawFrame = useCallback((frameIndex) => {
+  const draw = useCallback((force = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const idx = nearestLoaded(wantedRef.current);
+    if (idx < 0 || (idx === drawnRef.current && !force)) return;
+    const img = cache[idx];
     const ctx = canvas.getContext('2d');
-    const img = globalFrameCache[frameIndex];
-    if (!img) return;
-
-    const cw = canvas.width;
-    const ch = canvas.height;
-    const iw = img.width;
-    const ih = img.height;
-
-    // object-fit: cover math
-    const scale = Math.max(cw / iw, ch / ih);
-    const sw = cw / scale;
-    const sh = ch / scale;
-    const sx = (iw - sw) / 2;
-    const sy = (ih - sh) / 2;
-
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    const cw = canvas.width, ch = canvas.height;
+    const scale = Math.max(cw / img.width, ch / img.height);   // object-fit: cover
+    const sw = cw / scale, sh = ch / scale;
+    // Crop around the car (about 46% across the frame) rather than the exact centre,
+    // so a narrow phone screen still shows the car's face.
+    const sx = Math.min(img.width - sw, Math.max(0, img.width * 0.46 - sw / 2));
+    ctx.drawImage(img, sx, (img.height - sh) / 2, sw, sh, 0, 0, cw, ch);
+    drawnRef.current = idx;
   }, []);
 
-  // ── Frame loading effect ──────────────────────────────────────────────────
+  // Loading: frame 0 first, then the rest in coarse-to-fine order.
   useEffect(() => {
-    let isActive = true;
+    let active = true;
 
-    const startBackgroundPreload = () => {
-      // Guard: only one background queue ever runs, even across StrictMode
-      // double-invokes or re-mounts.
-      if (globalBackgroundPreloadStarted) return;
-      globalBackgroundPreloadStarted = true;
-
-      const frameLimit = IS_TOUCH ? MOBILE_FRAME_LIMIT : FRAME_COUNT;
-      const queue = Array.from({ length: frameLimit - 1 }, (_, i) => i + 1);
+    const startBackground = () => {
+      if (backgroundStarted) return;
+      backgroundStarted = true;
+      const queue = loadOrder().filter((i) => !cache[i]);
       let inFlight = 0;
-
       const pump = () => {
-        while (inFlight < FRAME_LOAD_CONCURRENCY && queue.length > 0) {
-          const frameIndex = queue.shift();
-          // Skip if already cached (e.g. a previous visit loaded some frames)
-          if (globalFrameCache[frameIndex]) {
-            pump();
-            return;
-          }
-          inFlight += 1;
-
-          (async () => {
-            try {
-              const response = await fetch(getFrameSrc(frameIndex), { cache: 'force-cache' });
-              const blob = await response.blob();
-              globalFrameCache[frameIndex] = await createImageBitmap(blob);
-            } catch (e) {
-              console.error(`Failed to preload frame ${frameIndex}`, e);
-            } finally {
-              inFlight -= 1;
+        while (inFlight < LOAD_CONCURRENCY && queue.length) {
+          const i = queue.shift();
+          inFlight++;
+          loadFrame(i)
+            .catch((e) => console.error(`frame ${i} failed`, e))
+            .finally(() => {
+              inFlight--;
+              // A closer frame than the one on screen may have just arrived.
+              if (Math.abs(i - wantedRef.current) < Math.abs(drawnRef.current - wantedRef.current)) draw();
               pump();
-            }
-          })();
+            });
         }
       };
-
       pump();
     };
 
     (async () => {
-      // ── Fast path: warm cache from a previous route visit ─────────────────
-      // Frame 0 already decoded — skip all network work; instant re-render.
-      if (globalFrameCache[0]) {
-        if (!isActive) return;
-        syncCanvasSize();
-        const frameToShow = currentFrameRef.current >= 0 ? currentFrameRef.current : 0;
-        drawFrame(frameToShow);
-        setIsLoaded(true);
-        // Background preload may still be in progress from first visit; no-op if done.
-        startBackgroundPreload();
-        return;
+      if (!cache[0]) {
+        if (!firstFramePromise) firstFramePromise = loadFrame(0);
+        try { await firstFramePromise; } catch (e) { console.error('first frame failed', e); }
       }
-
-      // ── Slow path: first-ever load ─────────────────────────────────────────
-      // Create the promise once; StrictMode's second invocation awaits the SAME
-      // promise, so only one fetch ever fires for frame 0.
-      if (!firstFramePromise) {
-        firstFramePromise = (async () => {
-          const response = await fetch(getFrameSrc(0), { priority: 'high' });
-          const blob = await response.blob();
-          globalFrameCache[0] = await createImageBitmap(blob);
-        })();
-      }
-
-      try {
-        await firstFramePromise;
-      } catch (e) {
-        console.error('Failed to load first frame', e);
-        if (!isActive) return;
-        setIsLoaded(true);
-        return;
-      }
-
-      // Only the invocation that is still "active" at this point wins and
-      // renders. StrictMode cleanup sets isActive=false on the first run,
-      // so the second run always wins in development.
-      if (!isActive) return;
-
+      if (!active) return;
       syncCanvasSize();
-      currentFrameRef.current = 0;
-      drawFrame(0);
+      draw(true);
       setIsLoaded(true);
-
-      // Kick off background preload for frames 1–239 during idle time.
-      if ('requestIdleCallback' in window) {
-        idleCallbackRef.current = window.requestIdleCallback(
-          startBackgroundPreload,
-          { timeout: 1200 }
-        );
-      } else {
-        preloadTimerRef.current = window.setTimeout(startBackgroundPreload, 180);
-      }
+      startBackground();
     })();
 
-    return () => {
-      isActive = false;
-      window.clearTimeout(preloadTimerRef.current);
-      if ('cancelIdleCallback' in window && idleCallbackRef.current) {
-        window.cancelIdleCallback(idleCallbackRef.current);
-      }
-    };
-  }, [drawFrame, syncCanvasSize]);
+    return () => { active = false; };
+  }, [draw, syncCanvasSize]);
 
-  // ── Scroll handler (velocity-gated) ──────────────────────────────────────
-  // Tracks scroll velocity. During active scrolling (high velocity), frames
-  // update instantly for responsiveness. When velocity drops below threshold
-  // (Lenis momentum dying), the frame locks — eliminating the jitter of 2–3
-  // extra frames ticking past after the user lifts their finger.
+  // Scroll: map progress through the hero to a frame. No velocity gating, no freezing:
+  // the frame always follows the scroll position, so slow scrolling animates too.
   useEffect(() => {
     if (!isLoaded) return;
 
-    let lastScrollY = window.scrollY;
-    let lastTime = performance.now();
-    // Minimum scroll velocity (px/ms) to keep updating frames.
-    // Below this = momentum tail → freeze.
-    const VELOCITY_THRESHOLD = 0.3;
-    // Once frozen, require higher velocity to un-freeze (hysteresis).
-    const VELOCITY_RESUME = 0.6;
-    let frozen = false;
-
-    // IS_TOUCH is captured at module level (one matchMedia call, never re-queried).
-    // Mobile uses first 80 frames; desktop uses all 240.
-    const startFrame = 0;
-    const endFrame = IS_TOUCH ? MOBILE_FRAME_LIMIT - 1 : FRAME_COUNT - 1;
-
-    const updateFromScroll = () => {
-      const now = performance.now();
-      const dt = now - lastTime;
-      const currentScrollY = window.scrollY;
-      const dy = Math.abs(currentScrollY - lastScrollY);
-
-      // Velocity in px/ms
-      const velocity = dt > 0 ? dy / dt : 0;
-      lastScrollY = currentScrollY;
-      lastTime = now;
-
-      // Hysteresis: once frozen, need higher velocity to resume
-      if (frozen) {
-        if (velocity < VELOCITY_RESUME) return;
-        frozen = false;
-      } else if (velocity < VELOCITY_THRESHOLD && dy > 0) {
-        // Low velocity + still moving = momentum tail → freeze
-        frozen = true;
-        return;
-      }
-
+    const update = () => {
+      rafRef.current = 0;
       const wrapper = wrapperRef.current;
       const canvas = canvasRef.current;
       if (!wrapper || !canvas) return;
-
       const rect = wrapper.getBoundingClientRect();
-      // rect.height === offsetHeight for a non-transformed element — reuse the
-      // value we already read via getBoundingClientRect to avoid a second
-      // forced layout from offsetHeight.
-      const wrapperHeight = rect.height;
-      const viewportHeight = window.innerHeight;
-      if (wrapperHeight <= viewportHeight) return;
-      if (rect.bottom < -200 || rect.top > viewportHeight + 200) return;
-
-      const scrollProgress = Math.min(
-        1,
-        Math.max(0, -(rect.top - 60) / (wrapperHeight - viewportHeight))
-      );
-      const effectiveFrameCount = endFrame - startFrame;
-
-      const frameIndex = Math.min(
-        endFrame,
-        startFrame + Math.floor(scrollProgress * effectiveFrameCount)
-      );
-
-      // Blur + frame draw happen in the same synchronous JS call so the browser
-      // commits both to the GPU in one pass — no separate RAF can interleave
-      // a stale filter value with fresh pixels (the old flicker source).
-      canvas.style.filter = `blur(${computeBlurPx(scrollProgress).toFixed(1)}px)`;
-
-      const nextImage = globalFrameCache[frameIndex];
-      if (!nextImage) return;
-
-      if (frameIndex !== currentFrameRef.current) {
-        currentFrameRef.current = frameIndex;
-        drawFrame(frameIndex);
+      const vh = window.innerHeight;
+      if (rect.height <= vh) return;
+      if (rect.bottom < 0 || rect.top > vh) return;
+      const t = Math.min(1, Math.max(0, -rect.top / (rect.height - vh)));
+      wantedRef.current = Math.round(t * (FRAME_COUNT - 1));
+      const b = blurFor(t);
+      if (b !== blurRef.current) {
+        canvas.style.filter = b ? `blur(${b}px)` : 'none';
+        blurRef.current = b;
       }
+      draw();
     };
 
-    function onScroll() {
-      if (rafPendingRef.current) return;
-      rafPendingRef.current = true;
-      rafIdRef.current = requestAnimationFrame(() => {
-        rafPendingRef.current = false;
-        updateFromScroll();
-      });
-    }
-
+    const onScroll = () => { if (!rafRef.current) rafRef.current = requestAnimationFrame(update); };
     window.addEventListener('scroll', onScroll, { passive: true });
-    // Seed initial frame (bypass velocity gate for initial render)
-    updateFromScroll();
-
+    update();
     return () => {
       window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(rafIdRef.current);
-      rafPendingRef.current = false;
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
     };
-  }, [isLoaded, drawFrame]);
+  }, [isLoaded, draw]);
 
-  // ── Resize handler ────────────────────────────────────────────────────────
+  // Resize: one observer on the sticky box covers window resize, rotation and mobile URL bar.
   useEffect(() => {
     const sticky = stickyRef.current;
     if (!sticky) return;
-
-    const redrawCurrent = () => {
-      syncCanvasSize();
-      if (currentFrameRef.current >= 0) {
-        drawFrame(currentFrameRef.current);
-      }
-    };
-
-    // ResizeObserver fires whenever the sticky element changes size (window
-    // resize, orientation change, browser chrome show/hide). No need for a
-    // separate window 'resize' listener — that would double-fire redrawCurrent,
-    // clearing and redrawing the canvas twice per resize event.
-    const observer = new ResizeObserver(redrawCurrent);
+    const observer = new ResizeObserver(() => { syncCanvasSize(); draw(true); });
     observer.observe(sticky);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [drawFrame, syncCanvasSize]);
+    return () => observer.disconnect();
+  }, [draw, syncCanvasSize]);
 
   return { wrapperRef, stickyRef, canvasRef, isLoaded };
 }

@@ -32,7 +32,7 @@ function Footer() {
           <PinterestIcon />
         </a>
       </div>
-      <p>&copy; 2035 by Jd &amp; Dark. Powered and secured by Dark</p>
+      <p>&copy; 2026 JD &amp; Dark. A concept site by STDN: the garage is fictional and the hero video is AI-generated.</p>
     </footer>
   );
 }

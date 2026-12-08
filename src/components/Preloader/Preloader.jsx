@@ -6,7 +6,7 @@ import './Preloader.css';
 // backgrounds) has loading='lazy' on its <img> tag or loads on scroll —
 // warming those here would block the preloader for no user-visible benefit.
 const CRITICAL_IMAGES = [
-    '/frames/frame_0000_0.00s.webp', // Hero first frame — LCP target
+    (window.matchMedia('(max-width: 900px)').matches ? '/frames/sd/f001.webp' : '/frames/hd/f001.webp'), // Hero first frame — same set useScrollFrames picks
 ];
 
 function preloadImages(urls) {

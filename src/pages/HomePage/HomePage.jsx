@@ -47,7 +47,7 @@ function HomePage() {
   });
 
   // Overlay darkening — compositor-only opacity, no repaint.
-  const overlayOpacity = useTransform(scrollYProgress, [0, 1], [0.3, 0.85]);
+  const overlayOpacity = useTransform(scrollYProgress, [0, 0.55, 1], [0.25, 0.25, 0.85]); // stays light until the restored car has been seen
 
   // Blur is NOT a Framer Motion motion value here.
   // It is applied directly inside useScrollFrames' scroll RAF (canvas.style.filter)
@@ -178,7 +178,7 @@ function HomePage() {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1, ease: 'easeOut' }}
         >
-          A collection of cars we have renovated with renovated with passion
+          A collection of cars we have restored with passion
         </motion.p>
         <motion.div
           ref={carsCollectionRef}
@@ -203,18 +203,16 @@ function HomePage() {
           <h2 className="relative">ABOUT US</h2>
           <p className="undrscr relative">___</p>
           <motion.p className="dscr-1 relative" {...useScrollReveal('fadeUp', 0.2, 0.5)}>
-            I&apos;m a paragraph. Click here to add your own text and edit me.
-            It&apos;s easy. Just click &quot;Edit Text&quot; or double click me
-            to add your own content and make changes to the font. Feel free to
-            drag and drop me anywhere you like on your page. I&apos;m a great
-            place for you to tell a story and let your users know a little more
-            about you.
+            JD &amp; Dark started with one rusty sedan in a borrowed shed and a
+            belief that old cars deserve better than a scrapyard. Today we bring
+            classics back to the road panel by panel, keeping every original part
+            we can save and making by hand the ones we can&apos;t.
           </motion.p>
           <motion.p className="dscr-2 relative" {...useScrollReveal('fadeUp', 0.3, 0.5)}>
-            This is a great space to write long text about your company and your
-            services. You can use this space to go into a little more detail
-            about your company. Talk about your team and what services you
-            provide.
+            Every car gets one team from first inspection to final polish: a
+            mechanic, an upholsterer and a painter who talk to you at each stage,
+            with photos of the work as it happens. No shortcuts, no surprises on
+            the bill, and no car leaves until it drives the way it was built to.
           </motion.p>
         </motion.div>
       </div>
