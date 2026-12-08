@@ -230,24 +230,24 @@ function HomePage() {
       >
         <motion.img src={caravifImg} alt="Car" className="car-png relative" loading="lazy" {...useScrollReveal('scale', 0, 0.8)} />
         <div className="cont-dtls relative">
-          <motion.h2 className="relative" {...useScrollReveal('fadeUp', 0.1, 0.5)}>FIND US</motion.h2>
+          <motion.h2 className="relative" {...useScrollReveal('fadeUp', 0.1, 0.5)}>GET IN TOUCH</motion.h2>
           <motion.p className="undr_scr relative" {...useScrollReveal('fadeOnly', 0.2, 0.4)}>___</motion.p>
           <motion.div className="adress relative" {...useScrollReveal('fadeLeft', 0.3, 0.6)}>
-            <p>500 Terry Francine Street</p>
-            <p>San Francisco, CA 94158</p>
+            <p>JD &amp; Dark is a concept garage.</p>
+            <p>This site was designed and built by STDN.</p>
             <br />
-            <a href="mailto:info@mysite.com">info@mysite.com</a>
+            <p>Want one like it for your business?</p>
+            <br />
+            <a href="https://wa.me/917404019891?text=Hi%20STDN%2C%20I%20saw%20the%20JD%20%26%20Dark%20site%20and%20want%20a%20website" target="_blank" rel="noopener noreferrer">WhatsApp: +91 74040 19891</a>
             <br />
             <br />
-            <p>Tel: 123-456-7890</p>
+            <a href="mailto:support@stdn.in">support@stdn.in</a>
             <br />
             <br />
-            <p>OPENING HOURS</p>
+            <a href="https://www.stdn.in/services" target="_blank" rel="noopener noreferrer">stdn.in</a>
             <br />
-            <p>Mon - Fri: 7am - 10pm</p>
-            <p>Saturday: 8am - 10pm</p>
             <br />
-            <p>Sunday: 8am - 11pm</p>
+            <p>Jind, Haryana, India</p>
           </motion.div>
           <motion.div className="queries relative" {...useScrollReveal('fadeRight', 0.3, 0.6)}>
             <ContactForm />
